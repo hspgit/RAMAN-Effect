@@ -45,7 +45,8 @@ def main():
                         help='alpha parameter for mixup augmentation (default: 0.0, i.e., disabled)')
 
     parser.add_argument('--model-type', type=str, default='resnet',
-                        choices=['resnet', 'legacy_cnn', 'transformer', 'multiscale_cnn', 'fusion'],
+                        choices=['resnet', 'resnet_no_shortcuts', 'legacy_cnn', 'legacy_cnn_shortcuts',
+                                 'transformer', 'multiscale_cnn', 'fusion'],
                         help='type of model to use')
 
     # --- Stage 0 additions: reproducibility, device control, run recording ---
@@ -159,10 +160,15 @@ def main():
 
     # 2. Initialize Model
     if args.model_type == 'resnet':
-        model = Raman1DCNN(num_classes=num_classes).to(device)
+        model = Raman1DCNN(num_classes=num_classes, use_shortcuts=True).to(device)
+    elif args.model_type == 'resnet_no_shortcuts':
+        model = Raman1DCNN(num_classes=num_classes, use_shortcuts=False).to(device)
     elif args.model_type == 'legacy_cnn':
         from legacy_baseline.model import LegacyCNN
         model = LegacyCNN(num_classes=num_classes).to(device)
+    elif args.model_type == 'legacy_cnn_shortcuts':
+        from legacy_baseline.model import LegacyCNNWithShortcuts
+        model = LegacyCNNWithShortcuts(num_classes=num_classes).to(device)
     elif args.model_type == 'transformer':
         from src.model import Transformer1D
         model = Transformer1D(num_classes=num_classes).to(device)

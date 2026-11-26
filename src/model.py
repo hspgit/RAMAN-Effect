@@ -3,8 +3,9 @@ import torch.nn as nn
 
 
 class ResidualBlock1D(nn.Module):
-    def __init__(self, in_channels, out_channels, stride=1):
+    def __init__(self, in_channels, out_channels, stride=1, use_shortcut=True):
         super(ResidualBlock1D, self).__init__()
+        self.use_shortcut = use_shortcut
         self.conv1 = nn.Conv1d(in_channels, out_channels, kernel_size=3, stride=stride, padding=1, bias=False)
         self.bn1 = nn.BatchNorm1d(out_channels)
         self.relu = nn.ReLU(inplace=True)
@@ -12,27 +13,28 @@ class ResidualBlock1D(nn.Module):
         self.bn2 = nn.BatchNorm1d(out_channels)
         
         self.shortcut = nn.Sequential()
-        if stride != 1 or in_channels != out_channels:
+        if self.use_shortcut and (stride != 1 or in_channels != out_channels):
             self.shortcut = nn.Sequential(
                 nn.Conv1d(in_channels, out_channels, kernel_size=1, stride=stride, bias=False),
                 nn.BatchNorm1d(out_channels)
             )
 
     def forward(self, x):
-        residual = self.shortcut(x)
         out = self.conv1(x)
         out = self.bn1(out)
         out = self.relu(out)
         out = self.conv2(out)
         out = self.bn2(out)
-        out += residual
+        if self.use_shortcut:
+            out += self.shortcut(x)
         out = self.relu(out)
         return out
 
 class Raman1DCNN(nn.Module):
-    def __init__(self, num_classes=30):
+    def __init__(self, num_classes=30, use_shortcuts=True):
         super(Raman1DCNN, self).__init__()
         self.in_channels = 16
+        self.use_shortcuts = use_shortcuts
         
         self.conv1 = nn.Conv1d(1, 16, kernel_size=7, stride=2, padding=3, bias=False)
         self.bn1 = nn.BatchNorm1d(16)
@@ -55,10 +57,10 @@ class Raman1DCNN(nn.Module):
 
     def _make_layer(self, out_channels, blocks, stride=1):
         layers = []
-        layers.append(ResidualBlock1D(self.in_channels, out_channels, stride))
+        layers.append(ResidualBlock1D(self.in_channels, out_channels, stride, use_shortcut=self.use_shortcuts))
         self.in_channels = out_channels
         for _ in range(1, blocks):
-            layers.append(ResidualBlock1D(out_channels, out_channels))
+            layers.append(ResidualBlock1D(out_channels, out_channels, use_shortcut=self.use_shortcuts))
         return nn.Sequential(*layers)
 
     def forward(self, x):
