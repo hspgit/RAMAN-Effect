@@ -45,7 +45,8 @@ def main():
                         help='alpha parameter for mixup augmentation (default: 0.0, i.e., disabled)')
 
     parser.add_argument('--model-type', type=str, default='resnet',
-                        choices=['resnet', 'resnet_no_shortcuts', 'legacy_cnn', 'legacy_cnn_shortcuts',
+                        choices=['resnet', 'resnet_no_shortcuts', 'resnet_avgpool',
+                                 'legacy_cnn', 'legacy_cnn_shortcuts', 'legacy_cnn_strided',
                                  'transformer', 'multiscale_cnn', 'fusion'],
                         help='type of model to use')
 
@@ -163,12 +164,17 @@ def main():
         model = Raman1DCNN(num_classes=num_classes, use_shortcuts=True).to(device)
     elif args.model_type == 'resnet_no_shortcuts':
         model = Raman1DCNN(num_classes=num_classes, use_shortcuts=False).to(device)
+    elif args.model_type == 'resnet_avgpool':
+        model = Raman1DCNN(num_classes=num_classes, use_shortcuts=True, use_avgpool=True).to(device)
     elif args.model_type == 'legacy_cnn':
         from legacy_baseline.model import LegacyCNN
         model = LegacyCNN(num_classes=num_classes).to(device)
     elif args.model_type == 'legacy_cnn_shortcuts':
         from legacy_baseline.model import LegacyCNNWithShortcuts
         model = LegacyCNNWithShortcuts(num_classes=num_classes).to(device)
+    elif args.model_type == 'legacy_cnn_strided':
+        from legacy_baseline.model import LegacyCNNStrided
+        model = LegacyCNNStrided(num_classes=num_classes).to(device)
     elif args.model_type == 'transformer':
         from src.model import Transformer1D
         model = Transformer1D(num_classes=num_classes).to(device)

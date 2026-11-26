@@ -3,26 +3,36 @@ import torch.nn as nn
 
 
 class ResidualBlock1D(nn.Module):
-    def __init__(self, in_channels, out_channels, stride=1, use_shortcut=True):
+    def __init__(self, in_channels, out_channels, stride=1, use_shortcut=True, use_avgpool=False):
         super(ResidualBlock1D, self).__init__()
         self.use_shortcut = use_shortcut
-        self.conv1 = nn.Conv1d(in_channels, out_channels, kernel_size=3, stride=stride, padding=1, bias=False)
+        conv_stride = 1 if use_avgpool else stride
+        self.conv1 = nn.Conv1d(in_channels, out_channels, kernel_size=3, stride=conv_stride, padding=1, bias=False)
         self.bn1 = nn.BatchNorm1d(out_channels)
         self.relu = nn.ReLU(inplace=True)
+        self.pool = nn.AvgPool1d(kernel_size=2, stride=2, ceil_mode=True) if (use_avgpool and stride > 1) else nn.Identity()
         self.conv2 = nn.Conv1d(out_channels, out_channels, kernel_size=3, stride=1, padding=1, bias=False)
         self.bn2 = nn.BatchNorm1d(out_channels)
         
         self.shortcut = nn.Sequential()
         if self.use_shortcut and (stride != 1 or in_channels != out_channels):
-            self.shortcut = nn.Sequential(
-                nn.Conv1d(in_channels, out_channels, kernel_size=1, stride=stride, bias=False),
-                nn.BatchNorm1d(out_channels)
-            )
+            if use_avgpool and stride > 1:
+                self.shortcut = nn.Sequential(
+                    nn.AvgPool1d(kernel_size=2, stride=2, ceil_mode=True),
+                    nn.Conv1d(in_channels, out_channels, kernel_size=1, stride=1, bias=False),
+                    nn.BatchNorm1d(out_channels)
+                )
+            else:
+                self.shortcut = nn.Sequential(
+                    nn.Conv1d(in_channels, out_channels, kernel_size=1, stride=stride, bias=False),
+                    nn.BatchNorm1d(out_channels)
+                )
 
     def forward(self, x):
         out = self.conv1(x)
         out = self.bn1(out)
         out = self.relu(out)
+        out = self.pool(out)
         out = self.conv2(out)
         out = self.bn2(out)
         if self.use_shortcut:
@@ -31,15 +41,25 @@ class ResidualBlock1D(nn.Module):
         return out
 
 class Raman1DCNN(nn.Module):
-    def __init__(self, num_classes=30, use_shortcuts=True):
+    def __init__(self, num_classes=30, use_shortcuts=True, use_avgpool=False):
         super(Raman1DCNN, self).__init__()
         self.in_channels = 16
         self.use_shortcuts = use_shortcuts
+        self.use_avgpool = use_avgpool
         
-        self.conv1 = nn.Conv1d(1, 16, kernel_size=7, stride=2, padding=3, bias=False)
-        self.bn1 = nn.BatchNorm1d(16)
-        self.relu = nn.ReLU(inplace=True)
-        self.pool = nn.MaxPool1d(kernel_size=3, stride=2, padding=1)
+        if use_avgpool:
+            self.conv1 = nn.Conv1d(1, 16, kernel_size=7, stride=1, padding=3, bias=False)
+            self.bn1 = nn.BatchNorm1d(16)
+            self.relu = nn.ReLU(inplace=True)
+            self.pool = nn.Sequential(
+                nn.AvgPool1d(kernel_size=2, stride=2),
+                nn.AvgPool1d(kernel_size=3, stride=2, padding=1)
+            )
+        else:
+            self.conv1 = nn.Conv1d(1, 16, kernel_size=7, stride=2, padding=3, bias=False)
+            self.bn1 = nn.BatchNorm1d(16)
+            self.relu = nn.ReLU(inplace=True)
+            self.pool = nn.MaxPool1d(kernel_size=3, stride=2, padding=1)
         
         self.layer1 = self._make_layer(16, 2)
         self.layer2 = self._make_layer(32, 2, stride=2)
@@ -57,10 +77,12 @@ class Raman1DCNN(nn.Module):
 
     def _make_layer(self, out_channels, blocks, stride=1):
         layers = []
-        layers.append(ResidualBlock1D(self.in_channels, out_channels, stride, use_shortcut=self.use_shortcuts))
+        layers.append(ResidualBlock1D(self.in_channels, out_channels, stride,
+                                      use_shortcut=self.use_shortcuts, use_avgpool=self.use_avgpool))
         self.in_channels = out_channels
         for _ in range(1, blocks):
-            layers.append(ResidualBlock1D(out_channels, out_channels, use_shortcut=self.use_shortcuts))
+            layers.append(ResidualBlock1D(out_channels, out_channels,
+                                          use_shortcut=self.use_shortcuts, use_avgpool=self.use_avgpool))
         return nn.Sequential(*layers)
 
     def forward(self, x):

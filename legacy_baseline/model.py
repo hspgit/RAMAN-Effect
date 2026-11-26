@@ -138,3 +138,50 @@ class LegacyCNNWithShortcuts(nn.Module):
         x = self.fc(x)
         return x
 
+
+class LegacyCNNStrided(nn.Module):
+    """
+    Ablation control 3 (§3.2): Plain 6-layer CNN with stride-3 convolutions
+    replacing average pooling in blocks 1--5, holding depth (6 convs), channel
+    widths (8, 16, 32, 32, 64, 128), kernel size (3), post-ReLU BatchNorm
+    placement, parameter count (40,446), and classifier head fixed.
+    """
+    def __init__(self, num_classes=30):
+        super(LegacyCNNStrided, self).__init__()
+
+        self.conv1 = nn.Conv1d(1, 8, kernel_size=3, stride=3, padding=0)
+        self.bn1 = nn.BatchNorm1d(8)
+
+        self.conv2 = nn.Conv1d(8, 16, kernel_size=3, stride=3, padding=0)
+        self.bn2 = nn.BatchNorm1d(16)
+
+        self.conv3 = nn.Conv1d(16, 32, kernel_size=3, stride=3, padding=0)
+        self.bn3 = nn.BatchNorm1d(32)
+
+        self.conv4 = nn.Conv1d(32, 32, kernel_size=3, stride=3, padding=0)
+        self.bn4 = nn.BatchNorm1d(32)
+
+        self.conv5 = nn.Conv1d(32, 64, kernel_size=3, stride=3, padding=0)
+        self.bn5 = nn.BatchNorm1d(64)
+
+        self.conv6 = nn.Conv1d(64, 128, kernel_size=3, stride=1, padding=1)
+        self.bn6 = nn.BatchNorm1d(128)
+        self.global_pool = nn.AdaptiveAvgPool1d(1)
+
+        self.dropout = nn.Dropout(0.3)
+        self.fc = nn.Linear(128, num_classes)
+
+    def forward(self, x):
+        x = self.bn1(F.relu(self.conv1(x)))
+        x = self.bn2(F.relu(self.conv2(x)))
+        x = self.bn3(F.relu(self.conv3(x)))
+        x = self.bn4(F.relu(self.conv4(x)))
+        x = self.bn5(F.relu(self.conv5(x)))
+        x = self.global_pool(self.bn6(F.relu(self.conv6(x))))
+
+        x = torch.flatten(x, 1)
+        x = self.dropout(x)
+        x = self.fc(x)
+        return x
+
+
