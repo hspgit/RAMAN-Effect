@@ -1,0 +1,12 @@
+15:20:56 start resnet_avgpool seed 1
+15:29:27 start resnet_avgpool seed 2
+15:40:27 start resnet_avgpool seed 3
+16:04:22 start legacy_cnn_strided seed 1
+16:08:41 start legacy_cnn_strided seed 2
+16:12:54 start legacy_cnn_strided seed 3
+16:17:25 start legacy_cnn_allconv seed 1
+16:22:30 start legacy_cnn_allconv seed 2
+16:29:15 start legacy_cnn_allconv seed 3
+16:35:17 start legacy_cnn seed 1
+16:43:31 start resnet seed 1
+16:52:59 queue done

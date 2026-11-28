@@ -45,7 +45,8 @@ def main():
                         help='alpha parameter for mixup augmentation (default: 0.0, i.e., disabled)')
 
     parser.add_argument('--model-type', type=str, default='resnet',
-                        choices=['resnet', 'legacy_cnn', 'transformer', 'multiscale_cnn', 'fusion'],
+                        choices=['resnet', 'legacy_cnn', 'transformer', 'multiscale_cnn', 'fusion',
+                                 'resnet_avgpool', 'legacy_cnn_strided', 'legacy_cnn_allconv'],
                         help='type of model to use')
 
     # --- Stage 0 additions: reproducibility, device control, run recording ---
@@ -163,6 +164,12 @@ def main():
     elif args.model_type == 'legacy_cnn':
         from legacy_baseline.model import LegacyCNN
         model = LegacyCNN(num_classes=num_classes).to(device)
+    elif args.model_type == 'resnet_avgpool':
+        model = Raman1DCNN(num_classes=num_classes, avgpool_down=True).to(device)
+    elif args.model_type in ('legacy_cnn_strided', 'legacy_cnn_allconv'):
+        from legacy_baseline.model import LegacyCNN
+        model = LegacyCNN(num_classes=num_classes,
+                          downsample=args.model_type.split('_')[-1]).to(device)
     elif args.model_type == 'transformer':
         from src.model import Transformer1D
         model = Transformer1D(num_classes=num_classes).to(device)

@@ -3,16 +3,27 @@ import torch.nn as nn
 
 
 class ResidualBlock1D(nn.Module):
-    def __init__(self, in_channels, out_channels, stride=1):
+    def __init__(self, in_channels, out_channels, stride=1, avgpool_down=False):
         super(ResidualBlock1D, self).__init__()
-        self.conv1 = nn.Conv1d(in_channels, out_channels, kernel_size=3, stride=stride, padding=1, bias=False)
+        # avgpool_down (ablation 3.2-4): stride-s decimation becomes stride-1 conv + AvgPool(s, s).
+        # ceil_mode keeps the original lengths (125 -> 63 -> 32). No new parameters.
+        pool_down = avgpool_down and stride != 1
+        self.conv1 = nn.Conv1d(in_channels, out_channels, kernel_size=3,
+                               stride=1 if pool_down else stride, padding=1, bias=False)
+        self.down = nn.AvgPool1d(stride, stride, ceil_mode=True) if pool_down else nn.Identity()
         self.bn1 = nn.BatchNorm1d(out_channels)
         self.relu = nn.ReLU(inplace=True)
         self.conv2 = nn.Conv1d(out_channels, out_channels, kernel_size=3, stride=1, padding=1, bias=False)
         self.bn2 = nn.BatchNorm1d(out_channels)
-        
+
         self.shortcut = nn.Sequential()
-        if stride != 1 or in_channels != out_channels:
+        if pool_down:
+            self.shortcut = nn.Sequential(
+                nn.AvgPool1d(stride, stride, ceil_mode=True),
+                nn.Conv1d(in_channels, out_channels, kernel_size=1, bias=False),
+                nn.BatchNorm1d(out_channels)
+            )
+        elif stride != 1 or in_channels != out_channels:
             self.shortcut = nn.Sequential(
                 nn.Conv1d(in_channels, out_channels, kernel_size=1, stride=stride, bias=False),
                 nn.BatchNorm1d(out_channels)
@@ -21,6 +32,7 @@ class ResidualBlock1D(nn.Module):
     def forward(self, x):
         residual = self.shortcut(x)
         out = self.conv1(x)
+        out = self.down(out)
         out = self.bn1(out)
         out = self.relu(out)
         out = self.conv2(out)
@@ -30,15 +42,19 @@ class ResidualBlock1D(nn.Module):
         return out
 
 class Raman1DCNN(nn.Module):
-    def __init__(self, num_classes=30):
+    def __init__(self, num_classes=30, avgpool_down=False):
         super(Raman1DCNN, self).__init__()
         self.in_channels = 16
-        
-        self.conv1 = nn.Conv1d(1, 16, kernel_size=7, stride=2, padding=3, bias=False)
+        self.avgpool_down = avgpool_down
+
+        # avgpool_down: stem stride-2 conv -> stride-1 conv + AvgPool(2, 2); MaxPool -> AvgPool, same window.
+        self.conv1 = nn.Conv1d(1, 16, kernel_size=7, stride=1 if avgpool_down else 2, padding=3, bias=False)
+        self.stem_down = nn.AvgPool1d(2, 2) if avgpool_down else nn.Identity()
         self.bn1 = nn.BatchNorm1d(16)
         self.relu = nn.ReLU(inplace=True)
-        self.pool = nn.MaxPool1d(kernel_size=3, stride=2, padding=1)
-        
+        self.pool = (nn.AvgPool1d(kernel_size=3, stride=2, padding=1, count_include_pad=False)
+                     if avgpool_down else nn.MaxPool1d(kernel_size=3, stride=2, padding=1))
+
         self.layer1 = self._make_layer(16, 2)
         self.layer2 = self._make_layer(32, 2, stride=2)
         self.layer3 = self._make_layer(64, 2, stride=2)
@@ -55,7 +71,7 @@ class Raman1DCNN(nn.Module):
 
     def _make_layer(self, out_channels, blocks, stride=1):
         layers = []
-        layers.append(ResidualBlock1D(self.in_channels, out_channels, stride))
+        layers.append(ResidualBlock1D(self.in_channels, out_channels, stride, self.avgpool_down))
         self.in_channels = out_channels
         for _ in range(1, blocks):
             layers.append(ResidualBlock1D(out_channels, out_channels))
@@ -63,6 +79,7 @@ class Raman1DCNN(nn.Module):
 
     def forward(self, x):
         x = self.conv1(x)
+        x = self.stem_down(x)
         x = self.bn1(x)
         x = self.relu(x)
         x = self.pool(x)

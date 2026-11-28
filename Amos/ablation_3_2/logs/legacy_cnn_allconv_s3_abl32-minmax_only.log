@@ -1,0 +1,524 @@
+Using device: cuda
+Run id: 20261127-162919_legacy_cnn_allconv_abl32-minmax_only_326a8d
+Preprocessing variant: minmax_only (1 steps)
+Loading reference dataset...
+[cache] hit c10b0fe8 (c10b0fe881bbc7e7fd2580cef4429487.npy)
+Detected 30 classes.
+Split reference data: 40200 train / 19800 val
+Model parameters: 60,294
+
+--- Starting Reference Training ---
+Pre-train Epoch: 1 [0/40200 (0%)]	Loss: 3.576072	Acc: 4.69%
+Pre-train Epoch: 1 [6400/40200 (16%)]	Loss: 1.743653	Acc: 29.10%
+Pre-train Epoch: 1 [12800/40200 (32%)]	Loss: 0.901651	Acc: 47.43%
+Pre-train Epoch: 1 [19200/40200 (48%)]	Loss: 0.705926	Acc: 58.11%
+Pre-train Epoch: 1 [25600/40200 (64%)]	Loss: 0.374466	Acc: 64.74%
+Pre-train Epoch: 1 [32000/40200 (79%)]	Loss: 0.507137	Acc: 68.61%
+Pre-train Epoch: 1 [38400/40200 (95%)]	Loss: 0.466397	Acc: 71.52%
+
+Validation set: Average loss: 0.4696, Accuracy: 17328/19800 (87.52%)
+
+Validation: acc 87.52%  macro-F1 0.8724  macro-recall 0.8752  (n=19800, classes=30)
+Validation: worst-6 recall -> 29:0.54, 7:0.56, 2:0.61, 16:0.71, 8:0.71, 22:0.73
+
+--> Best validation loss improved. Saved model to runs\20261127-162919_legacy_cnn_allconv_abl32-minmax_only_326a8d\reference.pth
+Pre-train Epoch: 2 [0/40200 (0%)]	Loss: 0.456528	Acc: 89.06%
+Pre-train Epoch: 2 [6400/40200 (16%)]	Loss: 0.479470	Acc: 86.59%
+Pre-train Epoch: 2 [12800/40200 (32%)]	Loss: 0.572746	Acc: 87.63%
+Pre-train Epoch: 2 [19200/40200 (48%)]	Loss: 0.481915	Acc: 87.69%
+Pre-train Epoch: 2 [25600/40200 (64%)]	Loss: 0.389562	Acc: 87.85%
+Pre-train Epoch: 2 [32000/40200 (79%)]	Loss: 0.390904	Acc: 87.93%
+Pre-train Epoch: 2 [38400/40200 (95%)]	Loss: 0.520752	Acc: 87.90%
+
+Validation set: Average loss: 0.4161, Accuracy: 17365/19800 (87.70%)
+
+Validation: acc 87.70%  macro-F1 0.8763  macro-recall 0.8771  (n=19800, classes=30)
+Validation: worst-6 recall -> 7:0.44, 6:0.62, 8:0.63, 29:0.70, 16:0.76, 26:0.78
+
+--> Best validation loss improved. Saved model to runs\20261127-162919_legacy_cnn_allconv_abl32-minmax_only_326a8d\reference.pth
+Pre-train Epoch: 3 [0/40200 (0%)]	Loss: 0.357646	Acc: 93.75%
+Pre-train Epoch: 3 [6400/40200 (16%)]	Loss: 0.328727	Acc: 87.76%
+Pre-train Epoch: 3 [12800/40200 (32%)]	Loss: 0.412678	Acc: 87.94%
+Pre-train Epoch: 3 [19200/40200 (48%)]	Loss: 0.468978	Acc: 88.05%
+Pre-train Epoch: 3 [25600/40200 (64%)]	Loss: 0.455835	Acc: 88.43%
+Pre-train Epoch: 3 [32000/40200 (79%)]	Loss: 0.514571	Acc: 88.49%
+Pre-train Epoch: 3 [38400/40200 (95%)]	Loss: 0.397192	Acc: 88.69%
+
+Validation set: Average loss: 0.4021, Accuracy: 17497/19800 (88.37%)
+
+Validation: acc 88.37%  macro-F1 0.8806  macro-recall 0.8834  (n=19800, classes=30)
+Validation: worst-6 recall -> 28:0.47, 8:0.53, 11:0.57, 6:0.67, 4:0.77, 29:0.80
+
+--> Best validation loss improved. Saved model to runs\20261127-162919_legacy_cnn_allconv_abl32-minmax_only_326a8d\reference.pth
+Pre-train Epoch: 4 [0/40200 (0%)]	Loss: 0.309407	Acc: 93.75%
+Pre-train Epoch: 4 [6400/40200 (16%)]	Loss: 0.460755	Acc: 87.90%
+Pre-train Epoch: 4 [12800/40200 (32%)]	Loss: 0.509072	Acc: 88.77%
+Pre-train Epoch: 4 [19200/40200 (48%)]	Loss: 0.445555	Acc: 88.90%
+Pre-train Epoch: 4 [25600/40200 (64%)]	Loss: 0.447951	Acc: 88.88%
+Pre-train Epoch: 4 [32000/40200 (79%)]	Loss: 0.356411	Acc: 88.88%
+Pre-train Epoch: 4 [38400/40200 (95%)]	Loss: 0.411441	Acc: 88.90%
+
+Validation set: Average loss: 0.4371, Accuracy: 17150/19800 (86.62%)
+
+Validation: acc 86.62%  macro-F1 0.8660  macro-recall 0.8660  (n=19800, classes=30)
+Validation: worst-6 recall -> 3:0.32, 6:0.53, 2:0.64, 10:0.70, 4:0.70, 17:0.76
+
+--> No improvement in validation loss. Patience: 1/10
+Pre-train Epoch: 5 [0/40200 (0%)]	Loss: 0.469152	Acc: 84.38%
+Pre-train Epoch: 5 [6400/40200 (16%)]	Loss: 0.429741	Acc: 89.16%
+Pre-train Epoch: 5 [12800/40200 (32%)]	Loss: 0.242454	Acc: 89.04%
+Pre-train Epoch: 5 [19200/40200 (48%)]	Loss: 0.385825	Acc: 89.28%
+Pre-train Epoch: 5 [25600/40200 (64%)]	Loss: 0.374175	Acc: 89.66%
+Pre-train Epoch: 5 [32000/40200 (79%)]	Loss: 0.440775	Acc: 89.46%
+Pre-train Epoch: 5 [38400/40200 (95%)]	Loss: 0.392571	Acc: 89.28%
+
+Validation set: Average loss: 0.4654, Accuracy: 17042/19800 (86.07%)
+
+Validation: acc 86.07%  macro-F1 0.8596  macro-recall 0.8610  (n=19800, classes=30)
+Validation: worst-6 recall -> 8:0.41, 28:0.44, 2:0.51, 9:0.66, 4:0.71, 6:0.72
+
+--> No improvement in validation loss. Patience: 2/10
+Pre-train Epoch: 6 [0/40200 (0%)]	Loss: 0.427968	Acc: 89.06%
+Pre-train Epoch: 6 [6400/40200 (16%)]	Loss: 0.354785	Acc: 89.71%
+Pre-train Epoch: 6 [12800/40200 (32%)]	Loss: 0.315511	Acc: 89.54%
+Pre-train Epoch: 6 [19200/40200 (48%)]	Loss: 0.470422	Acc: 89.28%
+Pre-train Epoch: 6 [25600/40200 (64%)]	Loss: 0.340346	Acc: 89.35%
+Pre-train Epoch: 6 [32000/40200 (79%)]	Loss: 0.370844	Acc: 89.33%
+Pre-train Epoch: 6 [38400/40200 (95%)]	Loss: 0.420462	Acc: 89.41%
+
+Validation set: Average loss: 0.4066, Accuracy: 17333/19800 (87.54%)
+
+Validation: acc 87.54%  macro-F1 0.8753  macro-recall 0.8754  (n=19800, classes=30)
+Validation: worst-6 recall -> 6:0.48, 2:0.58, 29:0.73, 8:0.75, 26:0.76, 22:0.77
+
+--> No improvement in validation loss. Patience: 3/10
+Pre-train Epoch: 7 [0/40200 (0%)]	Loss: 0.433346	Acc: 85.94%
+Pre-train Epoch: 7 [6400/40200 (16%)]	Loss: 0.333654	Acc: 89.73%
+Pre-train Epoch: 7 [12800/40200 (32%)]	Loss: 0.332937	Acc: 89.69%
+Pre-train Epoch: 7 [19200/40200 (48%)]	Loss: 0.381082	Acc: 89.42%
+Pre-train Epoch: 7 [25600/40200 (64%)]	Loss: 0.362405	Acc: 89.62%
+Pre-train Epoch: 7 [32000/40200 (79%)]	Loss: 0.385085	Acc: 89.67%
+Pre-train Epoch: 7 [38400/40200 (95%)]	Loss: 0.410496	Acc: 89.77%
+
+Validation set: Average loss: 0.4480, Accuracy: 17117/19800 (86.45%)
+
+Validation: acc 86.45%  macro-F1 0.8622  macro-recall 0.8646  (n=19800, classes=30)
+Validation: worst-6 recall -> 8:0.47, 28:0.53, 16:0.54, 29:0.59, 22:0.68, 2:0.73
+
+--> No improvement in validation loss. Patience: 4/10
+Pre-train Epoch: 8 [0/40200 (0%)]	Loss: 0.346759	Acc: 95.31%
+Pre-train Epoch: 8 [6400/40200 (16%)]	Loss: 0.395962	Acc: 90.39%
+Pre-train Epoch: 8 [12800/40200 (32%)]	Loss: 0.337070	Acc: 90.10%
+Pre-train Epoch: 8 [19200/40200 (48%)]	Loss: 0.316300	Acc: 89.92%
+Pre-train Epoch: 8 [25600/40200 (64%)]	Loss: 0.333744	Acc: 89.91%
+Pre-train Epoch: 8 [32000/40200 (79%)]	Loss: 0.486498	Acc: 89.89%
+Pre-train Epoch: 8 [38400/40200 (95%)]	Loss: 0.528156	Acc: 89.86%
+
+Validation set: Average loss: 0.3240, Accuracy: 17967/19800 (90.74%)
+
+Validation: acc 90.74%  macro-F1 0.9076  macro-recall 0.9073  (n=19800, classes=30)
+Validation: worst-6 recall -> 8:0.62, 6:0.70, 16:0.75, 4:0.76, 28:0.77, 26:0.83
+
+--> Best validation loss improved. Saved model to runs\20261127-162919_legacy_cnn_allconv_abl32-minmax_only_326a8d\reference.pth
+Pre-train Epoch: 9 [0/40200 (0%)]	Loss: 0.327392	Acc: 89.06%
+Pre-train Epoch: 9 [6400/40200 (16%)]	Loss: 0.353407	Acc: 89.31%
+Pre-train Epoch: 9 [12800/40200 (32%)]	Loss: 0.367645	Acc: 90.08%
+Pre-train Epoch: 9 [19200/40200 (48%)]	Loss: 0.374254	Acc: 90.20%
+Pre-train Epoch: 9 [25600/40200 (64%)]	Loss: 0.381081	Acc: 90.14%
+Pre-train Epoch: 9 [32000/40200 (79%)]	Loss: 0.330688	Acc: 90.07%
+Pre-train Epoch: 9 [38400/40200 (95%)]	Loss: 0.269123	Acc: 89.96%
+
+Validation set: Average loss: 0.3409, Accuracy: 17673/19800 (89.26%)
+
+Validation: acc 89.26%  macro-F1 0.8917  macro-recall 0.8932  (n=19800, classes=30)
+Validation: worst-6 recall -> 15:0.44, 6:0.55, 28:0.71, 2:0.72, 8:0.72, 9:0.80
+
+--> No improvement in validation loss. Patience: 1/10
+Pre-train Epoch: 10 [0/40200 (0%)]	Loss: 0.308786	Acc: 95.31%
+Pre-train Epoch: 10 [6400/40200 (16%)]	Loss: 0.305172	Acc: 89.87%
+Pre-train Epoch: 10 [12800/40200 (32%)]	Loss: 0.373437	Acc: 90.14%
+Pre-train Epoch: 10 [19200/40200 (48%)]	Loss: 0.316223	Acc: 89.91%
+Pre-train Epoch: 10 [25600/40200 (64%)]	Loss: 0.481480	Acc: 90.02%
+Pre-train Epoch: 10 [32000/40200 (79%)]	Loss: 0.489213	Acc: 90.04%
+Pre-train Epoch: 10 [38400/40200 (95%)]	Loss: 0.299319	Acc: 90.08%
+
+Validation set: Average loss: 0.3970, Accuracy: 17531/19800 (88.54%)
+
+Validation: acc 88.54%  macro-F1 0.8831  macro-recall 0.8852  (n=19800, classes=30)
+Validation: worst-6 recall -> 29:0.43, 8:0.65, 16:0.72, 4:0.73, 17:0.77, 22:0.78
+
+--> No improvement in validation loss. Patience: 2/10
+Pre-train Epoch: 11 [0/40200 (0%)]	Loss: 0.284502	Acc: 95.31%
+Pre-train Epoch: 11 [6400/40200 (16%)]	Loss: 0.427966	Acc: 90.41%
+Pre-train Epoch: 11 [12800/40200 (32%)]	Loss: 0.305120	Acc: 90.24%
+Pre-train Epoch: 11 [19200/40200 (48%)]	Loss: 0.416691	Acc: 90.08%
+Pre-train Epoch: 11 [25600/40200 (64%)]	Loss: 0.386094	Acc: 90.08%
+Pre-train Epoch: 11 [32000/40200 (79%)]	Loss: 0.413180	Acc: 89.99%
+Pre-train Epoch: 11 [38400/40200 (95%)]	Loss: 0.287302	Acc: 89.96%
+
+Validation set: Average loss: 0.4882, Accuracy: 16559/19800 (83.63%)
+
+Validation: acc 83.63%  macro-F1 0.8351  macro-recall 0.8373  (n=19800, classes=30)
+Validation: worst-6 recall -> 15:0.27, 28:0.39, 3:0.48, 9:0.67, 6:0.67, 26:0.72
+
+--> No improvement in validation loss. Patience: 3/10
+Pre-train Epoch: 12 [0/40200 (0%)]	Loss: 0.323696	Acc: 92.19%
+Pre-train Epoch: 12 [6400/40200 (16%)]	Loss: 0.432855	Acc: 89.48%
+Pre-train Epoch: 12 [12800/40200 (32%)]	Loss: 0.269043	Acc: 89.84%
+Pre-train Epoch: 12 [19200/40200 (48%)]	Loss: 0.398349	Acc: 89.91%
+Pre-train Epoch: 12 [25600/40200 (64%)]	Loss: 0.274854	Acc: 89.90%
+Pre-train Epoch: 12 [32000/40200 (79%)]	Loss: 0.304078	Acc: 89.81%
+Pre-train Epoch: 12 [38400/40200 (95%)]	Loss: 0.381906	Acc: 89.91%
+
+Validation set: Average loss: 0.3906, Accuracy: 17457/19800 (88.17%)
+
+Validation: acc 88.17%  macro-F1 0.8791  macro-recall 0.8823  (n=19800, classes=30)
+Validation: worst-6 recall -> 15:0.27, 28:0.54, 6:0.68, 3:0.70, 8:0.77, 2:0.82
+
+--> No improvement in validation loss. Patience: 4/10
+Pre-train Epoch: 13 [0/40200 (0%)]	Loss: 0.487190	Acc: 84.38%
+Pre-train Epoch: 13 [6400/40200 (16%)]	Loss: 0.304569	Acc: 89.98%
+Pre-train Epoch: 13 [12800/40200 (32%)]	Loss: 0.367764	Acc: 90.26%
+Pre-train Epoch: 13 [19200/40200 (48%)]	Loss: 0.260135	Acc: 90.45%
+Pre-train Epoch: 13 [25600/40200 (64%)]	Loss: 0.491655	Acc: 90.18%
+Pre-train Epoch: 13 [32000/40200 (79%)]	Loss: 0.389339	Acc: 90.14%
+Pre-train Epoch: 13 [38400/40200 (95%)]	Loss: 0.396958	Acc: 90.15%
+
+Validation set: Average loss: 0.3527, Accuracy: 17786/19800 (89.83%)
+
+Validation: acc 89.83%  macro-F1 0.8967  macro-recall 0.8982  (n=19800, classes=30)
+Validation: worst-6 recall -> 16:0.46, 8:0.65, 6:0.74, 29:0.74, 11:0.76, 22:0.80
+
+--> No improvement in validation loss. Patience: 5/10
+Pre-train Epoch: 14 [0/40200 (0%)]	Loss: 0.266099	Acc: 92.19%
+Pre-train Epoch: 14 [6400/40200 (16%)]	Loss: 0.391267	Acc: 89.51%
+Pre-train Epoch: 14 [12800/40200 (32%)]	Loss: 0.447900	Acc: 90.13%
+Pre-train Epoch: 14 [19200/40200 (48%)]	Loss: 0.471219	Acc: 90.24%
+Pre-train Epoch: 14 [25600/40200 (64%)]	Loss: 0.395974	Acc: 90.14%
+Pre-train Epoch: 14 [32000/40200 (79%)]	Loss: 0.463366	Acc: 90.19%
+Pre-train Epoch: 14 [38400/40200 (95%)]	Loss: 0.335769	Acc: 90.31%
+
+Validation set: Average loss: 0.3367, Accuracy: 17896/19800 (90.38%)
+
+Validation: acc 90.38%  macro-F1 0.9053  macro-recall 0.9039  (n=19800, classes=30)
+Validation: worst-6 recall -> 3:0.67, 2:0.71, 29:0.80, 15:0.81, 6:0.81, 14:0.83
+
+--> No improvement in validation loss. Patience: 6/10
+Pre-train Epoch: 15 [0/40200 (0%)]	Loss: 0.439684	Acc: 85.94%
+Pre-train Epoch: 15 [6400/40200 (16%)]	Loss: 0.371971	Acc: 90.18%
+Pre-train Epoch: 15 [12800/40200 (32%)]	Loss: 0.332523	Acc: 90.64%
+Pre-train Epoch: 15 [19200/40200 (48%)]	Loss: 0.289084	Acc: 90.55%
+Pre-train Epoch: 15 [25600/40200 (64%)]	Loss: 0.335339	Acc: 90.59%
+Pre-train Epoch: 15 [32000/40200 (79%)]	Loss: 0.407314	Acc: 90.30%
+Pre-train Epoch: 15 [38400/40200 (95%)]	Loss: 0.391967	Acc: 90.37%
+
+Validation set: Average loss: 0.3915, Accuracy: 17353/19800 (87.64%)
+
+Validation: acc 87.64%  macro-F1 0.8689  macro-recall 0.8774  (n=19800, classes=30)
+Validation: worst-6 recall -> 15:0.09, 28:0.61, 2:0.66, 6:0.78, 3:0.79, 22:0.79
+
+--> No improvement in validation loss. Patience: 7/10
+Pre-train Epoch: 16 [0/40200 (0%)]	Loss: 0.297564	Acc: 89.06%
+Pre-train Epoch: 16 [6400/40200 (16%)]	Loss: 0.348970	Acc: 89.48%
+Pre-train Epoch: 16 [12800/40200 (32%)]	Loss: 0.444350	Acc: 90.23%
+Pre-train Epoch: 16 [19200/40200 (48%)]	Loss: 0.435600	Acc: 90.37%
+Pre-train Epoch: 16 [25600/40200 (64%)]	Loss: 0.317800	Acc: 90.34%
+Pre-train Epoch: 16 [32000/40200 (79%)]	Loss: 0.324479	Acc: 90.48%
+Pre-train Epoch: 16 [38400/40200 (95%)]	Loss: 0.438257	Acc: 90.43%
+
+Validation set: Average loss: 0.3172, Accuracy: 18046/19800 (91.14%)
+
+Validation: acc 91.14%  macro-F1 0.9123  macro-recall 0.9113  (n=19800, classes=30)
+Validation: worst-6 recall -> 7:0.67, 16:0.78, 3:0.82, 29:0.82, 2:0.83, 22:0.83
+
+--> Best validation loss improved. Saved model to runs\20261127-162919_legacy_cnn_allconv_abl32-minmax_only_326a8d\reference.pth
+Pre-train Epoch: 17 [0/40200 (0%)]	Loss: 0.402519	Acc: 87.50%
+Pre-train Epoch: 17 [6400/40200 (16%)]	Loss: 0.355876	Acc: 90.25%
+Pre-train Epoch: 17 [12800/40200 (32%)]	Loss: 0.319258	Acc: 90.17%
+Pre-train Epoch: 17 [19200/40200 (48%)]	Loss: 0.320067	Acc: 90.37%
+Pre-train Epoch: 17 [25600/40200 (64%)]	Loss: 0.428609	Acc: 90.38%
+Pre-train Epoch: 17 [32000/40200 (79%)]	Loss: 0.357497	Acc: 90.35%
+Pre-train Epoch: 17 [38400/40200 (95%)]	Loss: 0.408544	Acc: 90.47%
+
+Validation set: Average loss: 0.3766, Accuracy: 17659/19800 (89.19%)
+
+Validation: acc 89.19%  macro-F1 0.8900  macro-recall 0.8917  (n=19800, classes=30)
+Validation: worst-6 recall -> 7:0.53, 29:0.54, 4:0.67, 22:0.76, 3:0.79, 16:0.79
+
+--> No improvement in validation loss. Patience: 1/10
+Pre-train Epoch: 18 [0/40200 (0%)]	Loss: 0.511817	Acc: 85.94%
+Pre-train Epoch: 18 [6400/40200 (16%)]	Loss: 0.474811	Acc: 91.21%
+Pre-train Epoch: 18 [12800/40200 (32%)]	Loss: 0.430106	Acc: 90.84%
+Pre-train Epoch: 18 [19200/40200 (48%)]	Loss: 0.445830	Acc: 90.58%
+Pre-train Epoch: 18 [25600/40200 (64%)]	Loss: 0.403002	Acc: 90.68%
+Pre-train Epoch: 18 [32000/40200 (79%)]	Loss: 0.382055	Acc: 90.52%
+Pre-train Epoch: 18 [38400/40200 (95%)]	Loss: 0.414406	Acc: 90.44%
+
+Validation set: Average loss: 0.3794, Accuracy: 17679/19800 (89.29%)
+
+Validation: acc 89.29%  macro-F1 0.8906  macro-recall 0.8929  (n=19800, classes=30)
+Validation: worst-6 recall -> 16:0.51, 8:0.58, 7:0.69, 22:0.72, 17:0.75, 29:0.76
+
+--> No improvement in validation loss. Patience: 2/10
+Pre-train Epoch: 19 [0/40200 (0%)]	Loss: 0.404786	Acc: 90.62%
+Pre-train Epoch: 19 [6400/40200 (16%)]	Loss: 0.376633	Acc: 90.24%
+Pre-train Epoch: 19 [12800/40200 (32%)]	Loss: 0.483940	Acc: 90.52%
+Pre-train Epoch: 19 [19200/40200 (48%)]	Loss: 0.384193	Acc: 90.77%
+Pre-train Epoch: 19 [25600/40200 (64%)]	Loss: 0.424276	Acc: 90.73%
+Pre-train Epoch: 19 [32000/40200 (79%)]	Loss: 0.371449	Acc: 90.69%
+Pre-train Epoch: 19 [38400/40200 (95%)]	Loss: 0.343546	Acc: 90.72%
+
+Validation set: Average loss: 0.3553, Accuracy: 17774/19800 (89.77%)
+
+Validation: acc 89.77%  macro-F1 0.8964  macro-recall 0.8977  (n=19800, classes=30)
+Validation: worst-6 recall -> 29:0.54, 2:0.64, 22:0.66, 7:0.67, 11:0.81, 15:0.83
+
+--> No improvement in validation loss. Patience: 3/10
+Pre-train Epoch: 20 [0/40200 (0%)]	Loss: 0.382334	Acc: 90.62%
+Pre-train Epoch: 20 [6400/40200 (16%)]	Loss: 0.476087	Acc: 91.07%
+Pre-train Epoch: 20 [12800/40200 (32%)]	Loss: 0.358844	Acc: 90.95%
+Pre-train Epoch: 20 [19200/40200 (48%)]	Loss: 0.416372	Acc: 91.01%
+Pre-train Epoch: 20 [25600/40200 (64%)]	Loss: 0.381913	Acc: 90.93%
+Pre-train Epoch: 20 [32000/40200 (79%)]	Loss: 0.420907	Acc: 90.94%
+Pre-train Epoch: 20 [38400/40200 (95%)]	Loss: 0.382949	Acc: 90.86%
+
+Validation set: Average loss: 0.9456, Accuracy: 13746/19800 (69.42%)
+
+Validation: acc 69.42%  macro-F1 0.6969  macro-recall 0.6942  (n=19800, classes=30)
+Validation: worst-6 recall -> 28:0.10, 3:0.16, 2:0.19, 4:0.29, 9:0.39, 7:0.41
+
+--> No improvement in validation loss. Patience: 4/10
+Pre-train Epoch: 21 [0/40200 (0%)]	Loss: 0.335653	Acc: 85.94%
+Pre-train Epoch: 21 [6400/40200 (16%)]	Loss: 0.345825	Acc: 90.04%
+Pre-train Epoch: 21 [12800/40200 (32%)]	Loss: 0.377412	Acc: 90.28%
+Pre-train Epoch: 21 [19200/40200 (48%)]	Loss: 0.344863	Acc: 90.54%
+Pre-train Epoch: 21 [25600/40200 (64%)]	Loss: 0.257000	Acc: 90.52%
+Pre-train Epoch: 21 [32000/40200 (79%)]	Loss: 0.496730	Acc: 90.53%
+Pre-train Epoch: 21 [38400/40200 (95%)]	Loss: 0.304245	Acc: 90.59%
+
+Validation set: Average loss: 0.3199, Accuracy: 18020/19800 (91.01%)
+
+Validation: acc 91.01%  macro-F1 0.9107  macro-recall 0.9104  (n=19800, classes=30)
+Validation: worst-6 recall -> 22:0.64, 15:0.73, 6:0.76, 2:0.78, 29:0.83, 8:0.84
+
+--> No improvement in validation loss. Patience: 5/10
+Pre-train Epoch: 22 [0/40200 (0%)]	Loss: 0.308633	Acc: 90.62%
+Pre-train Epoch: 22 [6400/40200 (16%)]	Loss: 0.374100	Acc: 90.35%
+Pre-train Epoch: 22 [12800/40200 (32%)]	Loss: 0.422851	Acc: 90.45%
+Pre-train Epoch: 22 [19200/40200 (48%)]	Loss: 0.349485	Acc: 90.51%
+Pre-train Epoch: 22 [25600/40200 (64%)]	Loss: 0.365964	Acc: 90.69%
+Pre-train Epoch: 22 [32000/40200 (79%)]	Loss: 0.432540	Acc: 90.65%
+Pre-train Epoch: 22 [38400/40200 (95%)]	Loss: 0.441863	Acc: 90.68%
+
+Validation set: Average loss: 0.3511, Accuracy: 17753/19800 (89.66%)
+
+Validation: acc 89.66%  macro-F1 0.8955  macro-recall 0.8970  (n=19800, classes=30)
+Validation: worst-6 recall -> 8:0.47, 6:0.49, 28:0.74, 3:0.76, 29:0.78, 4:0.83
+
+--> No improvement in validation loss. Patience: 6/10
+Pre-train Epoch: 23 [0/40200 (0%)]	Loss: 0.397257	Acc: 85.94%
+Pre-train Epoch: 23 [6400/40200 (16%)]	Loss: 0.380851	Acc: 91.00%
+Pre-train Epoch: 23 [12800/40200 (32%)]	Loss: 0.344681	Acc: 91.06%
+Pre-train Epoch: 23 [19200/40200 (48%)]	Loss: 0.387069	Acc: 90.80%
+Pre-train Epoch: 23 [25600/40200 (64%)]	Loss: 0.312919	Acc: 90.88%
+Pre-train Epoch: 23 [32000/40200 (79%)]	Loss: 0.327607	Acc: 90.92%
+Pre-train Epoch: 23 [38400/40200 (95%)]	Loss: 0.474163	Acc: 90.84%
+
+Validation set: Average loss: 0.3614, Accuracy: 17761/19800 (89.70%)
+
+Validation: acc 89.70%  macro-F1 0.8968  macro-recall 0.8974  (n=19800, classes=30)
+Validation: worst-6 recall -> 28:0.61, 8:0.68, 2:0.69, 29:0.77, 7:0.81, 16:0.81
+
+--> No improvement in validation loss. Patience: 7/10
+Pre-train Epoch: 24 [0/40200 (0%)]	Loss: 0.334160	Acc: 89.06%
+Pre-train Epoch: 24 [6400/40200 (16%)]	Loss: 0.414512	Acc: 91.55%
+Pre-train Epoch: 24 [12800/40200 (32%)]	Loss: 0.521281	Acc: 91.20%
+Pre-train Epoch: 24 [19200/40200 (48%)]	Loss: 0.418401	Acc: 91.00%
+Pre-train Epoch: 24 [25600/40200 (64%)]	Loss: 0.404637	Acc: 90.91%
+Pre-train Epoch: 24 [32000/40200 (79%)]	Loss: 0.353787	Acc: 91.06%
+Pre-train Epoch: 24 [38400/40200 (95%)]	Loss: 0.319175	Acc: 91.00%
+
+Validation set: Average loss: 0.2857, Accuracy: 18239/19800 (92.12%)
+
+Validation: acc 92.12%  macro-F1 0.9209  macro-recall 0.9213  (n=19800, classes=30)
+Validation: worst-6 recall -> 8:0.64, 16:0.75, 28:0.81, 2:0.82, 7:0.84, 6:0.85
+
+--> Best validation loss improved. Saved model to runs\20261127-162919_legacy_cnn_allconv_abl32-minmax_only_326a8d\reference.pth
+Pre-train Epoch: 25 [0/40200 (0%)]	Loss: 0.422541	Acc: 85.94%
+Pre-train Epoch: 25 [6400/40200 (16%)]	Loss: 0.390588	Acc: 91.07%
+Pre-train Epoch: 25 [12800/40200 (32%)]	Loss: 0.321515	Acc: 91.11%
+Pre-train Epoch: 25 [19200/40200 (48%)]	Loss: 0.267800	Acc: 91.13%
+Pre-train Epoch: 25 [25600/40200 (64%)]	Loss: 0.422777	Acc: 91.08%
+Pre-train Epoch: 25 [32000/40200 (79%)]	Loss: 0.252876	Acc: 91.18%
+Pre-train Epoch: 25 [38400/40200 (95%)]	Loss: 0.422521	Acc: 91.14%
+
+Validation set: Average loss: 0.3544, Accuracy: 17775/19800 (89.77%)
+
+Validation: acc 89.77%  macro-F1 0.8975  macro-recall 0.8976  (n=19800, classes=30)
+Validation: worst-6 recall -> 6:0.51, 16:0.66, 26:0.79, 8:0.80, 10:0.80, 14:0.80
+
+--> No improvement in validation loss. Patience: 1/10
+Pre-train Epoch: 26 [0/40200 (0%)]	Loss: 0.418142	Acc: 87.50%
+Pre-train Epoch: 26 [6400/40200 (16%)]	Loss: 0.216916	Acc: 91.09%
+Pre-train Epoch: 26 [12800/40200 (32%)]	Loss: 0.498774	Acc: 91.25%
+Pre-train Epoch: 26 [19200/40200 (48%)]	Loss: 0.389561	Acc: 91.00%
+Pre-train Epoch: 26 [25600/40200 (64%)]	Loss: 0.404512	Acc: 91.08%
+Pre-train Epoch: 26 [32000/40200 (79%)]	Loss: 0.298066	Acc: 91.12%
+Pre-train Epoch: 26 [38400/40200 (95%)]	Loss: 0.389879	Acc: 91.01%
+
+Validation set: Average loss: 0.4122, Accuracy: 17209/19800 (86.91%)
+
+Validation: acc 86.91%  macro-F1 0.8702  macro-recall 0.8695  (n=19800, classes=30)
+Validation: worst-6 recall -> 28:0.38, 6:0.56, 2:0.65, 25:0.68, 26:0.78, 3:0.79
+
+--> No improvement in validation loss. Patience: 2/10
+Pre-train Epoch: 27 [0/40200 (0%)]	Loss: 0.267755	Acc: 96.88%
+Pre-train Epoch: 27 [6400/40200 (16%)]	Loss: 0.326566	Acc: 91.10%
+Pre-train Epoch: 27 [12800/40200 (32%)]	Loss: 0.281855	Acc: 91.18%
+Pre-train Epoch: 27 [19200/40200 (48%)]	Loss: 0.329906	Acc: 91.27%
+Pre-train Epoch: 27 [25600/40200 (64%)]	Loss: 0.397910	Acc: 91.24%
+Pre-train Epoch: 27 [32000/40200 (79%)]	Loss: 0.399481	Acc: 91.28%
+Pre-train Epoch: 27 [38400/40200 (95%)]	Loss: 0.429002	Acc: 91.20%
+
+Validation set: Average loss: 0.3836, Accuracy: 17633/19800 (89.06%)
+
+Validation: acc 89.06%  macro-F1 0.8874  macro-recall 0.8908  (n=19800, classes=30)
+Validation: worst-6 recall -> 7:0.40, 22:0.65, 8:0.67, 29:0.67, 16:0.68, 2:0.76
+
+--> No improvement in validation loss. Patience: 3/10
+Pre-train Epoch: 28 [0/40200 (0%)]	Loss: 0.510520	Acc: 82.81%
+Pre-train Epoch: 28 [6400/40200 (16%)]	Loss: 0.392850	Acc: 90.81%
+Pre-train Epoch: 28 [12800/40200 (32%)]	Loss: 0.314330	Acc: 90.96%
+Pre-train Epoch: 28 [19200/40200 (48%)]	Loss: 0.386239	Acc: 90.96%
+Pre-train Epoch: 28 [25600/40200 (64%)]	Loss: 0.382739	Acc: 90.84%
+Pre-train Epoch: 28 [32000/40200 (79%)]	Loss: 0.367612	Acc: 90.87%
+Pre-train Epoch: 28 [38400/40200 (95%)]	Loss: 0.324856	Acc: 90.96%
+
+Validation set: Average loss: 0.4074, Accuracy: 17290/19800 (87.32%)
+
+Validation: acc 87.32%  macro-F1 0.8760  macro-recall 0.8729  (n=19800, classes=30)
+Validation: worst-6 recall -> 10:0.61, 28:0.62, 6:0.63, 3:0.71, 2:0.73, 9:0.77
+
+--> No improvement in validation loss. Patience: 4/10
+Pre-train Epoch: 29 [0/40200 (0%)]	Loss: 0.299136	Acc: 92.19%
+Pre-train Epoch: 29 [6400/40200 (16%)]	Loss: 0.223730	Acc: 90.47%
+Pre-train Epoch: 29 [12800/40200 (32%)]	Loss: 0.256440	Acc: 91.01%
+Pre-train Epoch: 29 [19200/40200 (48%)]	Loss: 0.403571	Acc: 91.18%
+Pre-train Epoch: 29 [25600/40200 (64%)]	Loss: 0.370438	Acc: 91.24%
+Pre-train Epoch: 29 [32000/40200 (79%)]	Loss: 0.308329	Acc: 91.25%
+Pre-train Epoch: 29 [38400/40200 (95%)]	Loss: 0.325818	Acc: 91.29%
+
+Validation set: Average loss: 0.4226, Accuracy: 17257/19800 (87.16%)
+
+Validation: acc 87.16%  macro-F1 0.8701  macro-recall 0.8719  (n=19800, classes=30)
+Validation: worst-6 recall -> 8:0.43, 29:0.50, 22:0.64, 2:0.69, 15:0.74, 11:0.76
+
+--> No improvement in validation loss. Patience: 5/10
+Pre-train Epoch: 30 [0/40200 (0%)]	Loss: 0.377675	Acc: 95.31%
+Pre-train Epoch: 30 [6400/40200 (16%)]	Loss: 0.350738	Acc: 91.41%
+Pre-train Epoch: 30 [12800/40200 (32%)]	Loss: 0.312793	Acc: 91.36%
+Pre-train Epoch: 30 [19200/40200 (48%)]	Loss: 0.468094	Acc: 91.21%
+Pre-train Epoch: 30 [25600/40200 (64%)]	Loss: 0.454071	Acc: 91.07%
+Pre-train Epoch: 30 [32000/40200 (79%)]	Loss: 0.445749	Acc: 91.02%
+Pre-train Epoch: 30 [38400/40200 (95%)]	Loss: 0.368764	Acc: 91.01%
+
+Validation set: Average loss: 0.3082, Accuracy: 18058/19800 (91.20%)
+
+Validation: acc 91.20%  macro-F1 0.9119  macro-recall 0.9119  (n=19800, classes=30)
+Validation: worst-6 recall -> 16:0.69, 6:0.72, 29:0.74, 2:0.76, 3:0.77, 8:0.84
+
+--> No improvement in validation loss. Patience: 6/10
+Pre-train Epoch: 31 [0/40200 (0%)]	Loss: 0.353882	Acc: 87.50%
+Pre-train Epoch: 31 [6400/40200 (16%)]	Loss: 0.340515	Acc: 91.26%
+Pre-train Epoch: 31 [12800/40200 (32%)]	Loss: 0.286230	Acc: 91.29%
+Pre-train Epoch: 31 [19200/40200 (48%)]	Loss: 0.224559	Acc: 91.20%
+Pre-train Epoch: 31 [25600/40200 (64%)]	Loss: 0.435147	Acc: 91.15%
+Pre-train Epoch: 31 [32000/40200 (79%)]	Loss: 0.297061	Acc: 91.16%
+Pre-train Epoch: 31 [38400/40200 (95%)]	Loss: 0.411750	Acc: 91.08%
+
+Validation set: Average loss: 0.3320, Accuracy: 17923/19800 (90.52%)
+
+Validation: acc 90.52%  macro-F1 0.9060  macro-recall 0.9049  (n=19800, classes=30)
+Validation: worst-6 recall -> 6:0.67, 11:0.69, 3:0.74, 28:0.74, 16:0.79, 26:0.84
+
+--> No improvement in validation loss. Patience: 7/10
+Pre-train Epoch: 32 [0/40200 (0%)]	Loss: 0.314469	Acc: 90.62%
+Pre-train Epoch: 32 [6400/40200 (16%)]	Loss: 0.346773	Acc: 91.79%
+Pre-train Epoch: 32 [12800/40200 (32%)]	Loss: 0.411680	Acc: 91.79%
+Pre-train Epoch: 32 [19200/40200 (48%)]	Loss: 0.311746	Acc: 91.66%
+Pre-train Epoch: 32 [25600/40200 (64%)]	Loss: 0.338114	Acc: 91.46%
+Pre-train Epoch: 32 [32000/40200 (79%)]	Loss: 0.244416	Acc: 91.26%
+Pre-train Epoch: 32 [38400/40200 (95%)]	Loss: 0.354318	Acc: 91.28%
+
+Validation set: Average loss: 0.4034, Accuracy: 17322/19800 (87.48%)
+
+Validation: acc 87.48%  macro-F1 0.8740  macro-recall 0.8750  (n=19800, classes=30)
+Validation: worst-6 recall -> 28:0.36, 2:0.59, 3:0.67, 7:0.73, 29:0.74, 15:0.80
+
+--> No improvement in validation loss. Patience: 8/10
+Pre-train Epoch: 33 [0/40200 (0%)]	Loss: 0.245758	Acc: 92.19%
+Pre-train Epoch: 33 [6400/40200 (16%)]	Loss: 0.504417	Acc: 90.67%
+Pre-train Epoch: 33 [12800/40200 (32%)]	Loss: 0.383065	Acc: 91.26%
+Pre-train Epoch: 33 [19200/40200 (48%)]	Loss: 0.378046	Acc: 91.33%
+Pre-train Epoch: 33 [25600/40200 (64%)]	Loss: 0.516668	Acc: 91.22%
+Pre-train Epoch: 33 [32000/40200 (79%)]	Loss: 0.310798	Acc: 91.12%
+Pre-train Epoch: 33 [38400/40200 (95%)]	Loss: 0.275395	Acc: 91.11%
+
+Validation set: Average loss: 0.3302, Accuracy: 17920/19800 (90.51%)
+
+Validation: acc 90.51%  macro-F1 0.9033  macro-recall 0.9054  (n=19800, classes=30)
+Validation: worst-6 recall -> 16:0.55, 8:0.61, 6:0.72, 2:0.73, 29:0.77, 22:0.81
+
+--> No improvement in validation loss. Patience: 9/10
+Pre-train Epoch: 34 [0/40200 (0%)]	Loss: 0.369031	Acc: 89.06%
+Pre-train Epoch: 34 [6400/40200 (16%)]	Loss: 0.313591	Acc: 91.82%
+Pre-train Epoch: 34 [12800/40200 (32%)]	Loss: 0.298751	Acc: 91.40%
+Pre-train Epoch: 34 [19200/40200 (48%)]	Loss: 0.295534	Acc: 91.47%
+Pre-train Epoch: 34 [25600/40200 (64%)]	Loss: 0.458592	Acc: 91.41%
+Pre-train Epoch: 34 [32000/40200 (79%)]	Loss: 0.265921	Acc: 91.36%
+Pre-train Epoch: 34 [38400/40200 (95%)]	Loss: 0.305433	Acc: 91.41%
+
+Validation set: Average loss: 0.3848, Accuracy: 17597/19800 (88.87%)
+
+Validation: acc 88.87%  macro-F1 0.8886  macro-recall 0.8887  (n=19800, classes=30)
+Validation: worst-6 recall -> 2:0.56, 7:0.67, 3:0.69, 26:0.72, 16:0.79, 6:0.80
+
+--> No improvement in validation loss. Patience: 10/10
+
+Early stopping triggered at epoch 34! Reverting to best model.
+Loaded best reference model for finetuning.
+
+--- Starting Finetuning ---
+[cache] hit 3eb6c0ea (3eb6c0eae750d8232b11e744ca6715d8.npy)
+Finetune Epoch: 1 [0/3000 (0%)]	Loss: 1.729002	Acc: 56.25%
+Finetune Epoch: 2 [0/3000 (0%)]	Loss: 0.776397	Acc: 81.25%
+Finetune Epoch: 3 [0/3000 (0%)]	Loss: 0.586644	Acc: 84.38%
+Finetune Epoch: 4 [0/3000 (0%)]	Loss: 0.565411	Acc: 82.81%
+Finetune Epoch: 5 [0/3000 (0%)]	Loss: 0.412709	Acc: 89.06%
+Finetune Epoch: 6 [0/3000 (0%)]	Loss: 0.410624	Acc: 89.06%
+Finetune Epoch: 7 [0/3000 (0%)]	Loss: 0.490087	Acc: 87.50%
+Finetune Epoch: 8 [0/3000 (0%)]	Loss: 0.340158	Acc: 93.75%
+Finetune Epoch: 9 [0/3000 (0%)]	Loss: 0.370263	Acc: 89.06%
+Finetune Epoch: 10 [0/3000 (0%)]	Loss: 0.422273	Acc: 89.06%
+Finetune Epoch: 11 [0/3000 (0%)]	Loss: 0.347097	Acc: 93.75%
+Finetune Epoch: 12 [0/3000 (0%)]	Loss: 0.227282	Acc: 98.44%
+Finetune Epoch: 13 [0/3000 (0%)]	Loss: 0.285085	Acc: 95.31%
+Finetune Epoch: 14 [0/3000 (0%)]	Loss: 0.243390	Acc: 93.75%
+Finetune Epoch: 15 [0/3000 (0%)]	Loss: 0.262674	Acc: 95.31%
+Finetune Epoch: 16 [0/3000 (0%)]	Loss: 0.292520	Acc: 93.75%
+Finetune Epoch: 17 [0/3000 (0%)]	Loss: 0.316966	Acc: 92.19%
+Finetune Epoch: 18 [0/3000 (0%)]	Loss: 0.222743	Acc: 96.88%
+Finetune Epoch: 19 [0/3000 (0%)]	Loss: 0.144245	Acc: 98.44%
+Finetune Epoch: 20 [0/3000 (0%)]	Loss: 0.298076	Acc: 92.19%
+Finetuned model saved to runs\20261127-162919_legacy_cnn_allconv_abl32-minmax_only_326a8d\finetuned.pth
+
+--- Evaluating on Test Set ---
+[cache] hit 02f50fc8 (02f50fc8d7c034d0ab1eb68fd841c135.npy)
+
+Test set: Average loss: 0.5066, Accuracy: 2569/3000 (85.63%)
+
+Test: acc 85.63%  macro-F1 0.8527  macro-recall 0.8563  (n=3000, classes=30)
+Test: worst-6 recall -> 11:0.33, 6:0.54, 2:0.56, 4:0.69, 8:0.70, 15:0.72
+
+
+[run] artifacts in runs\20261127-162919_legacy_cnn_allconv_abl32-minmax_only_326a8d
