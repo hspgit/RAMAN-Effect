@@ -46,7 +46,7 @@ def main():
 
     parser.add_argument('--model-type', type=str, default='resnet',
                         choices=['resnet', 'resnet_no_shortcuts', 'resnet_avgpool',
-                                 'legacy_cnn', 'legacy_cnn_shortcuts', 'legacy_cnn_strided',
+                                 'legacy_cnn', 'legacy_cnn_shortcuts', 'legacy_cnn_strided', 'legacy_cnn_allconv',
                                  'transformer', 'multiscale_cnn', 'fusion'],
                         help='type of model to use')
 
@@ -160,21 +160,20 @@ def main():
         val_loader = None
 
     # 2. Initialize Model
-    if args.model_type == 'resnet':
-        model = Raman1DCNN(num_classes=num_classes, use_shortcuts=True).to(device)
+    if args.model_type in ('resnet', 'resnet_avgpool'):
+        model = Raman1DCNN(num_classes=num_classes,
+                           avgpool_down=args.model_type == 'resnet_avgpool',
+                           use_shortcuts=True).to(device)
     elif args.model_type == 'resnet_no_shortcuts':
         model = Raman1DCNN(num_classes=num_classes, use_shortcuts=False).to(device)
-    elif args.model_type == 'resnet_avgpool':
-        model = Raman1DCNN(num_classes=num_classes, use_shortcuts=True, use_avgpool=True).to(device)
-    elif args.model_type == 'legacy_cnn':
+    elif args.model_type in ('legacy_cnn', 'legacy_cnn_strided', 'legacy_cnn_allconv'):
         from legacy_baseline.model import LegacyCNN
-        model = LegacyCNN(num_classes=num_classes).to(device)
+        down = {'legacy_cnn': 'avgpool', 'legacy_cnn_strided': 'strided',
+                'legacy_cnn_allconv': 'allconv'}[args.model_type]
+        model = LegacyCNN(num_classes=num_classes, downsample=down).to(device)
     elif args.model_type == 'legacy_cnn_shortcuts':
         from legacy_baseline.model import LegacyCNNWithShortcuts
         model = LegacyCNNWithShortcuts(num_classes=num_classes).to(device)
-    elif args.model_type == 'legacy_cnn_strided':
-        from legacy_baseline.model import LegacyCNNStrided
-        model = LegacyCNNStrided(num_classes=num_classes).to(device)
     elif args.model_type == 'transformer':
         from src.model import Transformer1D
         model = Transformer1D(num_classes=num_classes).to(device)
