@@ -18,23 +18,23 @@ Deep residual networks (ResNet) have become the de-facto standard across 2D comp
 
 In this work, we conduct a strictly controlled empirical benchmark comparing **1D Plain Convolutional Neural Networks (Plain CNN)** against **1D Residual Networks (1D ResNet)** on the public 30-isolate bacterial Raman benchmark (60,000 reference spectra, 3,000 test spectra; Ho et al., *Nature Communications* 2019).
 
-### 🏆 Benchmark Highlights
+### 🏆 Benchmark & Single-Factor Ablation Highlights (3 Seeds: Mean ± SD)
 
-| Metric / Task | 1D Plain CNN (Ours) | 1D ResNet (Ours) | Reference ResNet-25 (Ho et al.) |
-| :--- | :---: | :---: | :---: |
-| **Parameters** | **40,446** (1×) | 262,510 (6.5×) | 1,340,878 (33.1×) |
-| **Main-Path Convolutions** | **6 layers** | 17 layers | 25 layers |
-| **30-Isolate Test Accuracy** | **83.9% ± 0.3%** | 79.6% ± 1.8% | 82.2% ± 0.3% |
-| **30-Isolate Macro-F1** | **83.4% ± 0.3%** | 79.2% ± 1.8% | — |
-| **8-Class Empiric Treatment Acc.** | **96.8% ± 0.1%** | 93.9% ± 1.0% | 97.0% ± 0.3% |
-| **MRSA vs. MSSA ROC-AUC** | **0.983** | 0.971 | 0.953 |
-| **Noise Robustness ($\mathrm{SNR}\approx 1.1$)** | **63.3%** | 58.7% | — |
-| **Fine-Tuning Domain Gain (2 s)** | **+15.5%** ($68.4\% \rightarrow 83.9\%$) | +17.8% ($61.7\% \rightarrow 79.6\%$) | — |
+| Architecture Variant | Convs | Shortcuts | Downsampling | Params | 30-Isolate Acc. (%) | Macro-F1 (%) | 8-Class Treatment Acc. (%) | MRSA Cond. Acc. (%) | MRSA Cond. ROC-AUC |
+| :--- | :---: | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Plain 1D CNN (Baseline)** | 6 | No | AvgPool (k3, /3) | **40,446** | $83.9 \pm 0.3\%$ | $83.4 \pm 0.3\%$ | $96.8 \pm 0.1\%$ | **$89.6 \pm 1.1\%$** | **$0.969 \pm 0.005$** |
+| **Plain CNN + Shortcuts (Run 2)** | 6+5p | Yes | AvgPool (k3, /3) | 51,830 | $82.6 \pm 0.4\%$ | $82.2 \pm 0.5\%$ | $97.0 \pm 0.2\%$ | $89.1 \pm 0.8\%$ | $0.965 \pm 0.002$ |
+| **Plain CNN Strided (Run 3a)** | 6 | No | Stride-3 Conv | **40,446** | $83.8 \pm 0.6\%$ | $83.5 \pm 0.8\%$ | $97.0 \pm 0.2\%$ | $87.1 \pm 0.5\%$ | $0.949 \pm 0.006$ |
+| **Plain CNN All-Conv (Run 3b)** | 11 | No | Learned Stride-3 Conv | 60,294 | **$84.2 \pm 1.3\%$** | **$83.8 \pm 1.4\%$** | **$97.1 \pm 0.2\%$** | $89.3 \pm 0.8\%$ | $0.967 \pm 0.003$ |
+| **1D ResNet (Baseline)** | 17+3p | Yes | Stride-2 + MaxPool | 262,510 | $79.6 \pm 1.8\%$ | $79.2 \pm 1.8\%$ | $93.9 \pm 1.0\%$ | $84.1 \pm 4.2\%$ | $0.933 \pm 0.024$ |
+| **1D ResNet w/o Shortcuts (Run 1)** | 17 | No | Stride-2 + MaxPool | 251,310 | $77.9 \pm 0.8\%$ | $77.7 \pm 0.7\%$ | $94.2 \pm 0.4\%$ | $85.0 \pm 1.9\%$ | $0.939 \pm 0.009$ |
+| **1D ResNet + AvgPool (Run 4)** | 17+3p | Yes | AvgPool (/2) | 262,510 | $79.5 \pm 0.5\%$ | $79.4 \pm 0.6\%$ | $94.2 \pm 0.4\%$ | $86.1 \pm 0.6\%$ | $0.946 \pm 0.006$ |
+| *Reference ResNet-25 (Ho et al.)* | *25* | *Yes* | *Stride-2 Conv* | *1,340,878* | *$82.2 \pm 0.3\%$* | *—* | *$97.0 \pm 0.3\%$* | *$89.1 \pm 0.1\%$ (binary)* | *$0.953$ (binary)* |
 
 ### 💡 Core Insights
-1. **Residual Shortcut Penalties**: In 1D low-SNR spectroscopy, deep residual identity shortcuts add excess network capacity that memorizes high-frequency stochastic sensor noise rather than underlying chemical bond vibrations.
-2. **Receptive Field Advantage**: The Plain CNN achieves a theoretical receptive field of **971 spectral points** (vs. 435 points for 1D ResNet), enabling the model to learn long-range cross-band correlations across the entire fingerprint region ($382$--$1792\text{ cm}^{-1}$).
-3. **Pre-processing Ablation (Appendix A)**: Classical chemometric pre-processing pipelines (Whitaker--Hayes despiking, Savitzky--Golay polynomial smoothing, and ASPLS baseline correction) **reduce three-seed test accuracy from 83.89% ± 0.33% down to 74.78% ± 1.04%**. 1D convolutional layers act as adaptive finite-impulse response (FIR) filters; second-pass baseline subtraction and polynomial smoothing strip diagnostic vibrational bands.
+1. **Depth-Dependent Effect of Residual Shortcuts**: Single-factor ablations reveal that removing shortcuts from the 17-layer 1D ResNet drops accuracy by $1.62\text{ pp}$ ($79.6\% \rightarrow 77.9\%$, pooled McNemar $p = 4.1 \times 10^{-5}$), whereas adding shortcuts to the 6-layer Plain CNN degrades accuracy by $1.29\text{ pp}$ ($83.9\% \rightarrow 82.6\%$, $p = 5.6 \times 10^{-5}$).
+2. **Downsampling & Receptive Field vs. Shallow Backbone Hierarchy**: Replacing fixed average pooling with stride-3 convolutions (`legacy_cnn_strided`, cutting theoretical receptive field from $971 \rightarrow 729$) or learned stride-3 convolutions (`legacy_cnn_allconv`) alters accuracy by at most $0.32\text{ pp}$ ($p \ge 0.34$), and giving the 1D ResNet average pooling (`resnet_avgpool`) leaves its accuracy unchanged ($79.5\%$, $p = 0.91$). The $+4.33\text{ pp}$ lead of the Plain CNN is driven by its shallow 6-layer hierarchy and full-resolution first-layer extraction rather than pooling type.
+3. **Second-Pass Pre-processing Ablation (Appendix A)**: On the released bacteria-ID spectra (which were already polynomial baseline-corrected), applying a second-pass chemometric pipeline (Whitaker--Hayes despiking, Savitzky--Golay polynomial smoothing, and ASPLS baseline correction) **reduces three-seed test accuracy from 83.89% ± 0.33% down to 74.78% ± 1.04%**.
 
 ---
 

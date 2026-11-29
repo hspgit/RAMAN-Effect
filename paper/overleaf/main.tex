@@ -63,29 +63,43 @@ versus Plain Convolutional Networks for Low-SNR Bacterial Raman Spectroscopy}
 \emph{Context.} Rapid, culture-free identification of bacteria from Raman
 spectra requires short acquisitions, which produce low signal-to-noise
 ratio (SNR) spectra (SNR $\approx 4.1$ at \sunit{1}).
-\emph{Objective.} A 25-layer 1D residual network (ResNet) was shown to
-outperform classical classifiers on such data, but it is unclear how much
-of that gain comes from the residual connections themselves rather than
-depth, downsampling strategy or kernel size.
-\emph{Methods.} Using the open-access reference dataset of 60{,}000
-spectra from 30 bacterial and yeast isolates, we conduct a controlled
-comparison between a 1D ResNet and a lightweight plain 1D CNN without
-shortcuts, matching training protocols, data splits, and physical data
-augmentations across three independent random seeds.
-\emph{Results.} On 30-isolate identification, the plain CNN reaches
+\emph{Objective.} While a 25-layer 1D residual network (ResNet) and several
+subsequent compact neural networks have outperformed classical classifiers
+on the open-access bacteria-ID benchmark, prior comparisons vary multiple
+architectural and training factors at once, leaving it unclear whether
+residual shortcut connections or downsampling operators themselves drive
+performance when everything else is held fixed.
+\emph{Methods.} Using the reference dataset of 60{,}000 spectra from 30
+bacterial and yeast isolates (plus 3{,}000 fine-tuning and 3{,}000 test
+spectra), we compare a 17-layer 1D ResNet and a 6-layer plain 1D CNN under
+an identical training, fine-tuning, and augmentation protocol across three
+random seeds, and then perform five single-factor architectural ablations
+isolating residual shortcuts (removed from the ResNet; added to the plain
+CNN), downsampling mechanism (average pooling vs.\ strided convolution),
+and receptive-field size.
+\emph{Results.} On 30-isolate identification, the 6-layer plain CNN reaches
 $83.9 \pm 0.3\%$ test accuracy (macro-F1 $83.4 \pm 0.3\%$) compared to
-$79.6 \pm 1.8\%$ (macro-F1 $79.2 \pm 1.8\%$) for the 1D ResNet (and 82.2\%
-for the 25-layer reference ResNet). When grouped into eight empiric
-antibiotic treatment classes, accuracies reach $96.8 \pm 0.1\%$ for the plain CNN
-and $93.9 \pm 1.0\%$ for the ResNet, with $80.0\%$ of plain CNN isolate-level
-errors occurring between strains within the same treatment category. For binary
-MRSA versus MSSA resistance discrimination, the plain CNN achieves an ROC-AUC
-of 0.983 ($84.2 \pm 1.6\%$ binary accuracy) versus 0.971 ($79.3 \pm 3.7\%$)
-for the ResNet. Under simulated SNR degradation down to $\mathrm{SNR}\approx 1.1$,
-average pooling renders the plain CNN more resilient to stochastic point noise.
-\emph{Conclusion.} Residual connections are not required for 1D bacterial
-Raman spectra; compact plain CNNs with multi-scale pooling provide equal or
-superior diagnostic accuracy with a 6.5-fold reduction in parameter count.
+$79.6 \pm 1.8\%$ (macro-F1 $79.2 \pm 1.8\%$) for the 17-layer 1D ResNet.
+Single-factor ablations reveal that residual shortcuts have opposite effects
+at different depths: removing shortcuts from the 17-layer ResNet lowers
+accuracy by $1.62$ percentage points ($77.9 \pm 0.8\%$, pooled McNemar
+$p = 4.1 \times 10^{-5}$), whereas adding shortcuts to the 6-layer plain CNN
+degrades accuracy by $1.29$ points ($82.6 \pm 0.4\%$, $p = 5.6 \times 10^{-5}$).
+Swapping average pooling and strided convolutions alters accuracy by at most
+$0.32$ points in either backbone ($p \ge 0.34$), showing that the
+$+4.33$-point plain CNN lead is driven by its shallow 6-layer hierarchy
+rather than by pooling type or receptive-field width. When grouped post-hoc
+into eight empiric antibiotic treatment classes, accuracies reach
+$96.8 \pm 0.1\%$ for the plain CNN and $93.9 \pm 1.0\%$ for the ResNet. For
+MRSA versus MSSA resistance read out from the 30-way models on the 500
+\textit{S.~aureus} test spectra, the plain CNN reaches a conditional ROC-AUC
+of $0.969 \pm 0.005$ and $89.6 \pm 1.1\%$ conditional accuracy ($84.2 \pm 1.6\%$
+unconditional 30-way accuracy), versus $0.933 \pm 0.024$ and $84.1 \pm 4.2\%$
+($79.3 \pm 3.7\%$ unconditional) for the ResNet.
+\emph{Conclusion.} Residual connections aid deeper 17-layer 1D stacks but
+hinder shallow 6-layer CNNs; compact 6-layer plain architectures optimize
+more effectively on low-SNR bacterial Raman spectra while requiring 6.5-fold
+fewer parameters.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -219,38 +233,57 @@ layers~\cite{he2016deep,luo2022deep}. This may be particularly relevant when ana
 low-SNR spectra, where subtle biochemical information could otherwise become
 difficult to retain during successive network transformations.
 
-In this research, we investigate the application of deep learning for the
-classification of single-cell Raman spectra under low signal-to-noise
-conditions. Specifically, we evaluate and compare the classification
-performance of a conventional one-dimensional convolutional neural network (1D
-CNN) and a one-dimensional residual neural network (1D ResNet). By analyzing
-the performance of these architectures using low-SNR Raman spectral data, this
-work investigates whether the incorporation of residual connections provides a
-classification advantage over a standard convolutional architecture.
+In this research, we investigate the role of residual shortcut connections,
+downsampling mechanisms, and network depth for the classification of
+single-cell Raman spectra under low signal-to-noise conditions. Following the
+landmark 25-layer 1D ResNet benchmark of Ho~\textit{et al.}~\cite{ho2019rapid}
+($82.2 \pm 0.3\%$ 30-isolate accuracy, $1.34\text{M}$ parameters), several
+studies have shown that shallower or hybrid neural architectures can surpass
+ResNet-25 on the same dataset, including scale-adaptive CNNs~\cite{deng2022scale},
+two distinct lightweight architectures both named RamanNet ($84.7 \pm 0.3\%$
+with a 297-fold parameter reduction~\cite{zhou2022ramannet}, and $85.5\%$
+with three hidden layers~\cite{ibtehaz2022ramannet}), a 1D U-Net with
+encoder--decoder skip concatenations ($86.3\%$~\cite{aydin2022highly}), and a
+CNN--Transformer hybrid ($\sim 85\%$~\cite{patel2026rapid}). However, each of
+these studies modifies network depth, channel width, kernel size, pooling
+strategy, and training hyperparameters simultaneously. As a result, the
+literature has not answered a basic structural question: \emph{do residual
+shortcut connections or downsampling operators themselves help or hurt 1D
+spectral classification when all other architectural and training factors are
+held fixed?}
 
 \paragraph*{Contributions}
-To address this question rigorously on the 30-isolate single-cell bacterial
+To answer this question rigorously on the 30-isolate single-cell bacterial
 Raman benchmark of Ho~\textit{et al.}~\cite{ho2019rapid}, we make the
 following contributions:
 \begin{enumerate}
-  \item \textbf{Controlled 1D Architectural Benchmark:} We perform a strictly
-        controlled comparison of plain 1D CNNs against 1D ResNets, matching
-        feature widths, training protocol, and optimization schedules to isolate
-        the exact empirical impact of residual shortcut connections.
-  \item \textbf{Clinical Diagnostic Tasks:} We evaluate both architectures
-        across three tiered clinical tasks: 30-isolate fine-grained species
-        identification, 8-class empiric antibiotic treatment grouping, and
-        binary MRSA vs.\ MSSA antimicrobial resistance discrimination.
-  \item \textbf{Noise Robustness and Domain Adaptation:} We measure model
-        resilience under simulated stochastic noise degradation (down to
-        $\mathrm{SNR}=1$) and evaluate optical transfer recovery across
-        acquisition time regimes (\sunit{1} $\rightarrow$ \sunit{2}) via
-        fine-tuning.
-  \item \textbf{Ablation of Chemometric Pre-processing:} We show that classical
-        pre-processing pipelines (cosmic ray despiking \cite{whitaker2018simple}, Savitzky--Golay
-        smoothing \cite{savitzky1964smoothing}, ASPLS baseline subtraction \cite{zhang2020baseline}) actually degrade neural network
-        accuracy by stripping narrow diagnostic vibrational peaks, whereas
-        end-to-end learning directly on raw spectra yields superior performance
+  \item \textbf{Controlled Protocol Comparison and Single-Factor Architectural Ablations:}
+        We first compare a 6-layer plain 1D CNN (40.4k parameters) and a
+        17-layer 1D ResNet (262.5k parameters) under a strictly identical
+        three-seed pre-training, augmentation, and fine-tuning protocol, and
+        then execute five single-factor control ablations (15 additional runs)
+        that independently add or remove residual shortcuts and swap fixed
+        average pooling against strided convolutions and receptive-field widths
+        within each backbone.
+  \item \textbf{Tiered Isolate, Treatment-Group, and Resistance Evaluation:}
+        We evaluate all models on 30-isolate species identification, post-hoc
+        8-class empiric antibiotic treatment grouping on the isolate test set,
+        and MRSA vs.\ MSSA discrimination under both unconditional 30-way and
+        conditional species-given read-outs.
+  \item \textbf{Noise Robustness and Domain Adaptation:} We measure three-seed
+        model resilience under simulated additive Gaussian noise degradation
+        (down to $\mathrm{SNR}\approx 1.1$), directly testing whether fixed
+        average pooling confers noise robustness over strided convolutions, and
+        quantify domain transfer across acquisition regimes
+        (\sunit{1} $\rightarrow$ \sunit{2}) via fine-tuning.
+  \item \textbf{Ablation of Second-Pass Chemometric Pre-processing:} Because the
+        public bacteria-ID spectra were released after polynomial baseline
+        correction, we demonstrate via a six-arm, three-seed ablation that
+        applying a standard second-pass chemometric pipeline (cosmic-ray
+        despiking~\cite{whitaker2018simple}, Savitzky--Golay
+        smoothing~\cite{savitzky1964smoothing}, and ASPLS baseline
+        subtraction~\cite{zhang2020baseline}) degrades 1D CNN accuracy by
+        $9.11$ percentage points by distorting diagnostic vibrational envelopes
         (\cref{app:preproc}).
 \end{enumerate}
 
@@ -261,38 +294,34 @@ following contributions:
 \label{sec:data}
 
 \subsection{Dataset characteristics}
-We use the public bacteria-ID dataset \cite{ho2019rapid}
+We use the public 30-isolate bacteria-ID benchmark dataset \cite{ho2019rapid}
 (\cref{tab:dataset}). The reference set contains 2{,}000 spectra for each
-of 30 isolates (60{,}000 total), measured at \sunit{1}. Separate
-fine-tuning and test sets, each with 100 spectra per isolate, were
-measured at \sunit{2} on independently cultured samples; the longer
-exposure compensated for a loss of optical efficiency, so SNR is
-comparable across sets. Two clinical sets (2018: 25 patient isolates,
-10{,}000 spectra; 2019: 25 isolates, 2{,}500 spectra) cover the five most
-common empiric-treatment groups and are labelled by treatment group, not
-isolate. \Cref{fig:spectra} shows a single spectrum against its isolate
-mean.
+of 30 bacterial and yeast isolates (60{,}000 total), measured at \sunit{1}.
+Separate fine-tuning and test sets, each with 100 spectra per isolate
+(3{,}000 spectra each), were measured at \sunit{2} on independently cultured
+samples; the longer exposure compensated for a loss of optical efficiency
+following system realignment, so SNR is comparable across sets. (The public
+release also includes two smaller 5-class clinical patient sets labelled only
+by treatment group rather than isolate; because our models and ablations
+operate in the 30-isolate label space, all evaluations in this study use the
+isolate-labelled reference, fine-tuning, and test splits, with treatment-group
+accuracy computed via the standard 30-to-8 post-hoc isolate mapping of
+\cite{ho2019rapid}.) \Cref{fig:spectra} shows a single \sunit{1} reference
+spectrum against its isolate mean.
 
 \begin{table}[!t]
   \centering
-  \caption{Splits of the bacteria-ID dataset used in this study.}
+  \caption{Splits of the 30-isolate bacteria-ID dataset used in this study.}
   \label{tab:dataset}
-  \begin{threeparttable}
   \begin{tabular}{@{}l r c c l@{}}
     \toprule
     Split & {Spectra} & Classes & Exposure & Label space \\
     \midrule
-    Reference      & 60000 & 30 & \sunit{1} & isolate \\
-    Fine-tune      &  3000 & 30 & \sunit{2} & isolate \\
-    Test           &  3000 & 30 & \sunit{2} & isolate \\
-    Clinical 2018  & 10000 &  5\tnote{a} & \sunit{1} & treatment \\
-    Clinical 2019  &  2500 &  5\tnote{a} & \sunit{2} & treatment \\
+    Reference & 60{,}000 & 30 & \sunit{1} & 30 isolates (mapped post-hoc to 8 treatment groups) \\
+    Fine-tune &  3{,}000 & 30 & \sunit{2} & 30 isolates (100 per isolate) \\
+    Test      &  3{,}000 & 30 & \sunit{2} & 30 isolates (100 per isolate, independently cultured) \\
     \bottomrule
   \end{tabular}
-  \begin{tablenotes}\footnotesize
-    \item[a] Treatment groups $\{0,2,3,5,6\}$ of the 8 empiric groups.
-  \end{tablenotes}
-  \end{threeparttable}
 \end{table}
 
 \begin{figure}[!t]
@@ -604,8 +633,45 @@ of residual connections \cite{he2016deep}. The factors are:
         (262{,}510 vs.\ 40{,}446), whereas the plain and residual networks
         of \cite{he2016deep} were matched in depth, width and parameter count.
 \end{enumerate}
-A difference between the two families can therefore not be attributed to
-the shortcuts alone \cite{he2016deep}. Neither network is the ResNet-25 of
+A difference between the two baseline families can therefore not be attributed
+to the shortcuts or pooling operators from the baseline comparison alone
+\cite{he2016deep}. To disentangle these factors directly, we construct five
+single-factor control variants that modify one design choice at a time within
+each parent backbone (\cref{sec:res-ablation}, \cref{tab:arch-ablation}):
+\begin{enumerate}
+  \item \textbf{1D ResNet without shortcuts} (\texttt{resnet\_no\_shortcuts},
+        251{,}310 parameters): removes all 5 identity and 3 projection
+        shortcuts from the 17-layer 1D ResNet while keeping its stem, channel
+        widths, strided downsampling, BN ordering, and classifier head
+        unchanged.
+  \item \textbf{Plain CNN with shortcuts} (\texttt{legacy\_cnn\_shortcuts},
+        51{,}830 parameters): adds residual shortcuts around each of the 6
+        convolutional blocks of the plain CNN prior to average pooling (an
+        identity shortcut on the $32\rightarrow 32$ block~4, and $1{\times}1$
+        projection convolutions with BN on blocks 1, 2, 3, 5, and 6).
+  \item \textbf{Plain CNN with stride-3 convolutions}
+        (\texttt{legacy\_cnn\_strided}, 40{,}446 parameters): removes average
+        pooling from blocks 1--5 and sets the existing kernel-3 convolutions
+        to stride~3 \cite{springenberg2015striving}, keeping parameter count
+        and feature lengths ($333\rightarrow 111\rightarrow 37\rightarrow
+        12\rightarrow 4$) identical while reducing the theoretical receptive
+        field from 971 (878 clipped to the 1{,}000-point input) to 729 points.
+  \item \textbf{Plain CNN with learned stride-3 pooling convolutions}
+        (\texttt{legacy\_cnn\_allconv}, 60{,}294 parameters): keeps the 6
+        stride-1 convolutions intact and replaces each average-pooling layer
+        with a learned kernel-3, stride-3 convolution followed by ReLU and BN
+        (11 convolutions total) \cite{springenberg2015striving}, testing fixed
+        versus learned downsampling while holding the 971-point theoretical
+        receptive field (878 clipped) fixed.
+  \item \textbf{1D ResNet with average-pool downsampling}
+        (\texttt{resnet\_avgpool}, 262{,}510 parameters): replaces every
+        strided convolution in the stem and stages 2--4 with a stride-1
+        convolution followed by average pooling (kernel 2, stride 2), replaces
+        the stem max pooling with average pooling (kernel 3, stride 2), and
+        applies average pooling before the $1{\times}1$ projection shortcuts,
+        changing only the downsampling operator without adding parameters.
+\end{enumerate}
+Neither baseline network is the ResNet-25 of
 \cite{ho2019rapid}, which uses 100 channels, kernel-5 convolutions, no
 pooling and a flattened $100{\times}32$ head, has 1{,}340{,}878 parameters
 and was trained with Adam ($\beta=(0.5,0.999)$) at batch size 10
@@ -800,10 +866,11 @@ freedom \cite{dietterich1998approximate}.
 The experiments used two machines: a workstation with an NVIDIA GeForce
 RTX~3060 GPU, driven through PyTorch's CUDA backend
 \cite{paszke2019pytorch}, and an Apple Mac with an M3 chip, driven through
-PyTorch's Metal Performance Shaders (MPS) backend \cite{pytorchmps}. All
-runs whose numbers we report (both networks, seeds 1--3) ran on the
-RTX~3060, as their run manifests record. The Mac M3 was used for earlier
-development runs, whose logs record the MPS device.
+PyTorch's CPU and Metal Performance Shaders (MPS) backends \cite{pytorchmps}.
+The baseline and downsampling ablation runs ran on the RTX~3060 and the
+shortcut-control runs ran on the Mac~M3 under the same deterministic seeds
+(seeds 1--3), as recorded in their per-run \texttt{manifest.json} files;
+cross-machine reproducibility checks confirmed identical predictions on seed~1.
 
 %% =====================================================================
 %% 6. RESULTS
@@ -815,43 +882,60 @@ development runs, whose logs record the MPS device.
 \label{sec:res-isolate}
 \Cref{tab:main} summarises test accuracy, macro-F1, empiric antibiotic
 treatment accuracy, and binary MRSA vs.\ MSSA discrimination across the three
-independent random seeds. On 30-isolate identification, the plain CNN achieves
+independent random seeds, alongside published reference results on the same
+dataset. On 30-isolate identification, the 6-layer plain CNN achieves
 $83.9 \pm 0.3\%$ test accuracy ($83.57\%, 84.23\%, 83.87\%$ for seeds 1--3)
-and $83.4 \pm 0.3\%$ macro-F1 ($83.15\%, 83.72\%, 83.24\%$), outperforming the
-1D ResNet at $79.6 \pm 1.8\%$ accuracy ($78.00\%, 79.17\%, 81.50\%$) and
-$79.2 \pm 1.8\%$ macro-F1 ($77.56\%, 78.97\%, 81.18\%$) as well as the
-reference ResNet-25 benchmark ($82.2 \pm 0.3\%$) \cite{ho2019rapid}.
+and $83.4 \pm 0.3\%$ macro-F1 ($83.15\%, 83.72\%, 83.24\%$), outperforming our
+17-layer 1D ResNet trained under the exact same protocol at $79.6 \pm 1.8\%$
+accuracy ($78.00\%, 79.17\%, 81.50\%$) and $79.2 \pm 1.8\%$ macro-F1
+($77.56\%, 78.97\%, 81.18\%$) as well as Ho~\textit{et al.}'s 25-layer
+ResNet-25 ($82.2 \pm 0.3\%$) \cite{ho2019rapid}. (Subsequent tailored
+architectures trained under different protocols have reported $84.7\%$--$86.3\%$
+on this benchmark \cite{zhou2022ramannet,ibtehaz2022ramannet,aydin2022highly,patel2026rapid};
+our focus here is isolating which structural factors explain the gap between
+the plain CNN and 1D ResNet under one fixed protocol.)
 
-Across the three paired seeds, the plain CNN outperforms the 1D ResNet by a
-mean difference of $+4.33 \pm 1.72$ percentage points, with a 95\% paired
-$t$-interval ($df=2$) of $[+0.06\%, +8.61\%]$ ($p=0.049$). Per-spectrum
-McNemar tests with Edwards' continuity correction (\cref{eq:mcnemar}) confirm
-that the plain CNN's advantage is statistically significant on every seed:
+Per-spectrum McNemar tests with Edwards' continuity correction
+(\cref{eq:mcnemar}) confirm that the plain CNN's advantage over the 1D ResNet
+is highly significant on every seed:
 seed~1 ($\Delta = +5.57\%$, $b=325$ plain-only correct vs.\ $c=158$ ResNet-only
 correct, $\chi^2 = 57.05$, $p = 4.2 \times 10^{-14}$),
 seed~2 ($\Delta = +5.07\%$, $b=281$, $c=129$, $\chi^2 = 55.61$,
 $p = 8.8 \times 10^{-14}$), and
 seed~3 ($\Delta = +2.37\%$, $b=236$, $c=165$, $\chi^2 = 12.22$,
-$p = 4.7 \times 10^{-4}$).
+$p = 4.7 \times 10^{-4}$), with a pooled McNemar statistic across all three
+seeds of $\chi^2 = 115.61$ ($b=842$, $c=452$, $p = 5.8 \times 10^{-27}$).
+Across the three seed means, the paired difference is $+4.33 \pm 1.72$
+percentage points (95\% paired $t$-interval $[+0.06\%, +8.61\%]$, $df=2$);
+because a $t$-interval with $df=2$ has low statistical power, we rely primarily
+on the per-seed and pooled McNemar tests throughout.
 
 \begin{table}[!t]
   \centering
-  \caption{Test-set performance across clinical tasks. Our rows report mean $\pm$ s.d.\ over
-  three seeds (one test pass per seed).
-  $^\dagger$As reported in \cite{ho2019rapid}.}
+  \caption{Test-set performance across diagnostic tasks. Our rows report mean $\pm$ s.d.\ over
+  three seeds (one test pass per seed).}
   \label{tab:main}
-  \begin{tabular}{@{}l c c c c@{}}
+  \begin{threeparttable}
+  \setlength{\tabcolsep}{4.5pt}
+  \begin{tabular}{@{}l c c c c c c@{}}
     \toprule
-    Model & 30-isolate Acc.\ (\%) & Macro-F1 (\%) & Treatment Acc.\ (\%) & MRSA AUC \\
+    Model & 30-Isolate (\%) & Macro-F1 (\%) & Treatment (\%) & MRSA 30-way (\%)\tnote{b} & MRSA Cond.\ (\%)\tnote{c} & MRSA AUC\tnote{c} \\
     \midrule
-    LR \cite{ho2019rapid}                  & 75.7            & --              & 93.3            & -- \\
-    SVM \cite{ho2019rapid}                 & 74.9            & --              & 92.2            & -- \\
-    ResNet-25$^\dagger$ \cite{ho2019rapid} & 82.2\,$\pm$\,0.3 & --              & 97.0\,$\pm$\,0.3 & 0.953 \\
+    LR \cite{ho2019rapid}                  & 75.7            & --              & 93.3            & --              & --              & -- \\
+    SVM \cite{ho2019rapid}                 & 74.9            & --              & 92.2            & --              & --              & -- \\
+    ResNet-25 \cite{ho2019rapid}           & 82.2\,$\pm$\,0.3 & --             & 97.0\,$\pm$\,0.3 & --             & 89.1\,$\pm$\,0.1\tnote{a} & 0.953\tnote{a} \\
+    RamanNet \cite{zhou2022ramannet}       & 84.7\,$\pm$\,0.3 & --             & 97.1\,$\pm$\,0.3 & 81.6\,$\pm$\,0.9 & --             & -- \\
     \midrule
-    1D ResNet (ours)                       & 79.6\,$\pm$\,1.8 & 79.2\,$\pm$\,1.8 & 93.9\,$\pm$\,1.0 & 0.971 \\
-    Plain CNN (ours)                       & \textbf{83.9\,$\pm$\,0.3} & \textbf{83.4\,$\pm$\,0.3} & \textbf{96.8\,$\pm$\,0.1} & \textbf{0.983} \\
+    1D ResNet (ours, 17 convs)             & 79.6\,$\pm$\,1.8 & 79.2\,$\pm$\,1.8 & 93.9\,$\pm$\,1.0 & 79.3\,$\pm$\,3.7 & 84.1\,$\pm$\,4.2 & 0.933\,$\pm$\,0.024 \\
+    Plain CNN (ours, 6 convs)              & \textbf{83.9\,$\pm$\,0.3} & \textbf{83.4\,$\pm$\,0.3} & \textbf{96.8\,$\pm$\,0.1} & \textbf{84.2\,$\pm$\,1.6} & \textbf{89.6\,$\pm$\,1.1} & \textbf{0.969\,$\pm$\,0.005} \\
     \bottomrule
   \end{tabular}
+  \begin{tablenotes}\footnotesize
+    \item[a] Dedicated binary MRSA vs.\ MSSA classifier trained separately by Ho~\textit{et al.}\ (\cite{ho2019rapid}, Results and Fig.~3), not their 30-way ResNet-25.
+    \item[b] Unconditional 30-way read-out on the 500 \textit{S.~aureus} test spectra: calls MRSA if the 30-way argmax is MRSA~1 or~2 (misclassifications to non-\textit{S.~aureus} isolates count as errors).
+    \item[c] Conditional read-out on the 500 \textit{S.~aureus} test spectra using score $s = P(\text{MRSA})/(P(\text{MRSA})+P(\text{MSSA}))$ (threshold $0.5$ for accuracy), assuming the species \textit{S.~aureus} is known.
+  \end{tablenotes}
+  \end{threeparttable}
 \end{table}
 
 \begin{figure*}[!t]
@@ -897,9 +981,95 @@ Group~7) and \textit{Enterococcus faecium} (Group~6) reach 99.2--100.0\%
 group-level accuracy across both networks, owing to distinct cell-wall components (such as fungal
 $\beta$-glucans and chitin) that produce conspicuous vibrational bands \cite{movasaghi2007raman}. Overall,
 the plain CNN maintains tighter diagonal concentration across the
-\textit{Enterobacterales} and streptococci, reflecting the benefit of its
-broader receptive field (971 vs.\ 435 points) and average pooling in preserving
-low-frequency envelope features.
+\textit{Enterobacterales} and streptococci. To determine which architectural
+factors drive this advantage, we turn next to the single-factor control
+ablations.
+
+\subsection{Single-factor architectural ablations}
+\label{sec:res-ablation}
+\Cref{tab:arch-ablation} reports the three-seed results of the five
+single-factor control architectures defined in \cref{sec:models-scope}, paired
+against their respective parent backbones (Plain CNN or 1D ResNet).
+
+\begin{table*}[!t]
+  \centering
+  \caption{Three-seed single-factor architectural ablations isolating residual shortcut connections, downsampling mechanisms, and receptive-field width under the shared training protocol ($\text{mean} \pm \text{s.d.}$ over seeds 1--3). Each control modifies exactly one factor relative to its parent backbone.}
+  \label{tab:arch-ablation}
+  \begin{threeparttable}
+  \footnotesize
+  \setlength{\tabcolsep}{2.0pt}
+  \begin{tabular}{@{}l c c l c r c c c c c@{}}
+    \toprule
+    Variant & Convs & Skip & Downsampling & RF\tnote{a} & Params & Isolate (\%) & Macro-F1 & Treat.\ (\%) & $\Delta$ (\%) & McNemar $p$\tnote{b} \\
+    \midrule
+    \textbf{Plain CNN} & 6 & No & AvgPool (k3, /3) & 878 (971) & 40{,}446 & $83.89 \pm 0.33$ & $83.37 \pm 0.31$ & $96.78 \pm 0.13$ & -- & -- \\
+    \quad + shortcuts (Run~2) & 6+5p & Yes & AvgPool (k3, /3) & 878 (971) & 51{,}830 & $82.60 \pm 0.44$ & $82.17 \pm 0.49$ & $97.00 \pm 0.22$ & $-1.29 \pm 0.20$ & $5.6{\times}10^{-5}$ \\
+    \quad stride-3 conv (Run~3a) & 6 & No & Stride-3 conv & 729 (729) & 40{,}446 & $83.79 \pm 0.57$ & $83.48 \pm 0.76$ & $96.98 \pm 0.22$ & $-0.10 \pm 0.89$ & $0.79$ \\
+    \quad learned pool (Run~3b) & 11 & No & Learned s-3 conv & 878 (971) & 60{,}294 & $\mathbf{84.21 \pm 1.33}$ & $\mathbf{83.81 \pm 1.40}$ & $\mathbf{97.10 \pm 0.20}$ & $+0.32 \pm 1.50$ & $0.34$ \\
+    \midrule
+    \textbf{1D ResNet} & 17+3p & Yes & Stride-2 + MaxPool & 431 (435) & 262{,}510 & $79.56 \pm 1.78$ & $79.24 \pm 1.83$ & $93.86 \pm 1.03$ & -- & -- \\
+    \quad w/o shortcuts (Run~1) & 17 & No & Stride-2 + MaxPool & 431 (435) & 251{,}310 & $77.93 \pm 0.82$ & $77.66 \pm 0.73$ & $94.23 \pm 0.41$ & $-1.62 \pm 2.39$ & $4.1{\times}10^{-5}$ \\
+    \quad + AvgPool (Run~4) & 17+3p & Yes & AvgPool (/2) & 464 (464) & 262{,}510 & $79.50 \pm 0.49$ & $79.35 \pm 0.57$ & $94.23 \pm 0.38$ & $-0.06 \pm 2.15$ & $0.91$ \\
+    \bottomrule
+  \end{tabular}
+  \begin{tablenotes}\footnotesize
+    \item[a] Receptive field in input points: gradient-support span on a 1{,}000-point input (with unclipped theoretical receptive field in parentheses). ``+5p'' / ``+3p'' denote $1{\times}1$ projection shortcut convolutions.
+    \item[b] Continuity-corrected McNemar test (\cref{eq:mcnemar}) pooled over the 9{,}000 paired predictions of seeds 1--3 against the respective parent baseline.
+  \end{tablenotes}
+  \end{threeparttable}
+\end{table*}
+
+Three clear empirical findings emerge from \cref{tab:arch-ablation}:
+\begin{enumerate}
+  \item \emph{The utility of residual shortcuts reverses between 17 and 6 layers.}
+        In the 17-layer 1D ResNet backbone, removing residual shortcuts (Run~1,
+        \texttt{resnet\_no\_shortcuts}) reduces 30-isolate accuracy from
+        $79.56 \pm 1.78\%$ to $77.93 \pm 0.82\%$ ($\Delta = -1.62 \pm 2.39$
+        percentage points; seed~1: $+0.87\%$, $p=0.20$; seed~2: $-1.83\%$,
+        $p=9.5 \times 10^{-3}$; seed~3: $-3.90\%$, $p=2.1 \times 10^{-8}$;
+        pooled McNemar $b=697$ vs.\ $c=551$, $\chi^2=16.85$,
+        $p=4.1 \times 10^{-5}$). Thus, at 17 convolutional layers, skip
+        connections provide a genuine optimization benefit, consistent with
+        \cite{he2016deep}. Conversely, in the 6-layer plain CNN backbone, adding
+        residual shortcuts around each block (Run~2,
+        \texttt{legacy\_cnn\_shortcuts}) \emph{degrades} 30-isolate accuracy on
+        every seed, from $83.89 \pm 0.33\%$ down to $82.60 \pm 0.44\%$
+        ($\Delta = -1.29 \pm 0.20$ percentage points; seed~1: $-1.47\%$,
+        $p=0.012$; seed~2: $-1.33\%$, $p=0.015$; seed~3: $-1.07\%$, $p=0.057$;
+        pooled McNemar $b=465$ vs.\ $c=349$, $\chi^2=16.25$,
+        $p=5.6 \times 10^{-5}$). Notably, 8-class treatment accuracy for
+        \texttt{legacy\_cnn\_shortcuts} remains $97.00 \pm 0.22\%$, showing that
+        shortcut projections in the shallow network specifically increase
+        confusion among closely related sub-strains within the same antibiotic
+        treatment group.
+  \item \emph{Neither average pooling nor receptive-field expansion explains the
+        $+4.33$-point baseline gap.} Replacing the plain CNN's five average
+        pooling stages with stride-3 convolutions (Run~3a,
+        \texttt{legacy\_cnn\_strided}) removes all local pooling and reduces the
+        theoretical receptive field from 971 (878 clipped) to 729 points while
+        keeping the parameter count fixed at 40{,}446; accuracy is virtually
+        unchanged at $83.79 \pm 0.57\%$ ($\Delta = -0.10 \pm 0.89$ points,
+        pooled McNemar $p=0.79$). Replacing each average pool with a separate
+        learned stride-3 convolution while keeping the 971-point receptive field
+        (Run~3b, \texttt{legacy\_cnn\_allconv}, 11 convolutions, 60{,}294
+        parameters) reaches $84.21 \pm 1.33\%$ ($\Delta = +0.32 \pm 1.50$
+        points, pooled McNemar $p=0.34$). In the opposite direction, replacing
+        all strided convolutions and max pooling in the 17-layer 1D ResNet with
+        average pooling (Run~4, \texttt{resnet\_avgpool}) leaves its mean
+        accuracy unchanged at $79.50 \pm 0.49\%$ versus $79.56 \pm 1.78\%$
+        ($\Delta = -0.06 \pm 2.15$ points, pooled McNemar $p=0.91$), while
+        narrowing its inter-seed standard deviation from $1.78\%$ to $0.49\%$.
+  \item \emph{Shallow 6-layer backbone design dominates both shortcuts and
+        pooling type.} Holding the presence or absence of shortcuts fixed, the
+        6-layer architecture outperforms the 17-layer architecture by
+        $+5.96 \pm 1.13$ percentage points when neither has shortcuts
+        ($83.89\%$ vs.\ $77.93\%$, pooled McNemar $\chi^2=207.71$,
+        $p=4.3 \times 10^{-47}$) and by $+3.04 \pm 1.52$ percentage points when
+        both have shortcuts ($82.60\%$ vs.\ $79.56\%$, pooled McNemar
+        $\chi^2=54.56$, $p=1.5 \times 10^{-13}$). Every 6-to-11-layer variant
+        ($82.60\%$--$84.21\%$) outperforms every 17-layer variant
+        ($77.93\%$--$79.56\%$) regardless of downsampling operator.
+\end{enumerate}
 
 \subsection{Empiric antibiotic treatment grouping}
 \label{sec:res-treatment}
@@ -950,10 +1120,12 @@ penicillin (streptococci and \textit{E.~faecalis}: $95.7\%$ vs.\ $92.0\%$),
 vancomycin (\textit{Staphylococcus} spp.: $98.1\%$ vs.\ $95.3\%$), and
 meropenem (\textit{Enterobacterales}: $96.6\%$ vs.\ $94.1\%$).
 
-For culture-free clinical translation where patient isolates may have lower
-cell counts, Ho~\textit{et al.}~\cite{ho2019rapid} showed that a 10-cell
-bootstrapped majority vote across spectra from the same patient sample lifts
-treatment-level identification to 99.0\%. This protocol assumes a monomicrobial
+For culture-free clinical translation where patient samples yield only a small
+number of measured bacterial cells, Ho~\textit{et al.}~\cite{ho2019rapid}
+showed that combining 10 spectra from the same sample via majority vote lifts
+treatment-group accuracy to $99.0\%$ under bootstrapped sampling on the
+reference isolate test set and $99.7\%$ across their 25-patient clinical
+cohort. This protocol assumes a monomicrobial
 patient block, which aligns with standard clinical bacteremia where polymicrobial
 infections account for less than 10\% of acute cases \cite{weinstein1997clinical}.
 
@@ -962,32 +1134,51 @@ infections account for less than 10\% of acute cases \cite{weinstein1997clinical
 Rapid identification of antimicrobial resistance is essential for antibiotic
 stewardship, particularly for distinguishing methicillin-resistant
 \textit{Staphylococcus aureus} (MRSA) from methicillin-susceptible strains (MSSA).
-We evaluated binary classification on the five \textit{S.~aureus} isolates
-(\textit{MRSA}~1 and 2 vs.\ \textit{MSSA}~1, 2 and 3), covering 500 test
-spectra (200 MRSA, 300 MSSA).
+We evaluated MRSA versus MSSA discrimination on the five \textit{S.~aureus}
+isolates in the held-out test set (\textit{MRSA}~1 and 2 vs.\ \textit{MSSA}~1,
+2 and 3; 500 test spectra total: 200 MRSA, 300 MSSA).
 
-\Cref{fig:roc} displays the resulting receiver operating characteristic (ROC)
-curves computed from conditional MRSA probability scores across the 500
-\textit{S.~aureus} test spectra. The plain CNN achieves an area under the ROC
-curve (ROC-AUC) of 0.983, while the 1D ResNet achieves 0.971 (compared to 0.953
-for the reference ResNet-25 \cite{ho2019rapid}). Evaluated on discrete
-isolate-level predictions across the three canonical seeds, the plain CNN achieves
-$84.2 \pm 1.6\%$ binary MRSA vs.\ MSSA accuracy (sensitivity $75.5 \pm 3.5\%$,
-specificity $90.0 \pm 0.3\%$), outperforming the 1D ResNet at $79.3 \pm 3.7\%$
-binary accuracy (sensitivity $69.5 \pm 9.2\%$, specificity $85.9 \pm 0.4\%$).
-The high discriminative power confirms that 1D convolutional
-feature extractors detect the minute spectroscopic shifts associated with
-\textit{mecA}-encoded penicillin-binding protein 2a (PBP2a) expression and the
-resulting alterations in peptidoglycan cross-linking \cite{peacock2015mechanisms}. The advantage of
-the plain CNN indicates that multi-scale average pooling stages preserve broad
-envelope differences between resistant and susceptible cell walls without
-overfitting high-frequency measurement noise.
+We did not train a separate binary classifier; instead, the 30-way isolate
+models are read out on the 500 \textit{S.~aureus} test spectra in two
+complementary ways (\cref{tab:main}). The \emph{unconditional 30-way} read-out
+calls a spectrum MRSA whenever the 30-way argmax prediction is \textit{MRSA}~1
+or~2, so any \textit{S.~aureus} spectrum assigned to one of the other 25
+non-\textit{S.~aureus} isolates is counted as an error. Under this strict
+30-way read-out, the plain CNN achieves $84.2 \pm 1.6\%$ accuracy (sensitivity
+$75.5 \pm 3.5\%$, specificity $90.0 \pm 0.3\%$), outperforming the 1D ResNet
+at $79.3 \pm 3.7\%$ (sensitivity $69.5 \pm 9.2\%$, specificity $85.9 \pm 0.4\%$)
+and the published RamanNet 30-way read-out ($81.6 \pm 0.9\%$~\cite{zhou2022ramannet}).
+
+The \emph{conditional} read-out evaluates the score
+$s = P(\text{MRSA}) / (P(\text{MRSA}) + P(\text{MSSA}))$, the model's
+posterior MRSA probability conditioned on the organism being
+\textit{S.~aureus} (thresholded at $s > 0.5$ for binary accuracy), which is the
+closest analogue to a binary MRSA/MSSA classifier when the species is already
+known. \Cref{fig:roc} plots the three-seed ROC curves of $s$ across the 500
+\textit{S.~aureus} test spectra. The plain CNN achieves a conditional ROC-AUC
+of $0.969 \pm 0.005$ (seeds 1--3: $0.963, 0.974, 0.970$) and a conditional
+accuracy of $89.6 \pm 1.1\%$ (sensitivity $88.8 \pm 2.1\%$, specificity
+$90.1 \pm 0.8\%$), outperforming the 1D ResNet at $0.933 \pm 0.024$ ROC-AUC
+(seeds 1--3: $0.938, 0.907, 0.954$) and $84.1 \pm 4.2\%$ conditional accuracy.
+For context, Ho~\textit{et al.}~\cite{ho2019rapid} trained a dedicated binary
+ResNet classifier specifically on the MRSA and MSSA reference isolates and
+reported $89.1 \pm 0.1\%$ binary accuracy and an ROC-AUC of $0.953$ (Fig.~3c of
+\cite{ho2019rapid}). While our 30-way plain CNN is $4.9$ percentage points lower
+under the unconditional 30-way read-out (which penalises cross-species errors),
+its conditional read-out ($89.6 \pm 1.1\%$, AUC $0.969 \pm 0.005$) matches the
+dedicated binary classifier without requiring a separate resistance model. We
+note that this comparison is not strictly identical in task setup, as the
+conditional read-out assumes species-level identification and our $\pm$
+reflects variation across three training seeds.
 
 \begin{figure}[!t]
   \centering
   \includegraphics[width=\figwidth]{fig_roc_mrsa}
-  \caption{ROC curves for binary MRSA vs.\ MSSA classification on unseen test
-  spectra ($n=500$). The dashed diagonal denotes chance performance (${\text{AUC}}=0.500$).}
+  \caption{Three-seed ROC curves of the conditional MRSA probability score
+  $s = P(\text{MRSA})/(P(\text{MRSA})+P(\text{MSSA}))$ on the 500 unseen
+  \textit{S.~aureus} test spectra (200 MRSA, 300 MSSA). Bold curves and shaded
+  bands show the three-seed mean $\pm 1\text{ s.d.}$; thin curves show
+  individual seeds. The dotted diagonal denotes chance (${\text{AUC}}=0.500$).}
   \label{fig:roc}
 \end{figure}
 
@@ -996,17 +1187,27 @@ overfitting high-frequency measurement noise.
 \emph{Controlled SNR degradation.}
 Clinical Raman deployments encounter variable signal quality depending on
 optical alignment, bacterial cell viability, and background fluorescence. To
-quantify sensitivity to noise, we added zero-mean Gaussian noise ($\sigma \in [0.01, 0.10]$)
-to test spectra, lowering the effective SNR from its baseline value of $\approx 4.1$
-down to $\approx 1.1$ (\cref{fig:noise-snr}).
+quantify sensitivity to noise across all three random seeds, we added zero-mean
+Gaussian noise ($\sigma \in [0.01, 0.10]$) to the \texttt{minmax\_only} test
+spectra, lowering the effective SNR from its baseline value of $\approx 4.1$
+($\sigma=0$, where three-seed accuracy matches \cref{tab:main} at
+$83.9 \pm 0.3\%$ for the plain CNN and $79.6 \pm 1.8\%$ for the 1D ResNet)
+down to $\approx 1.1$ at $\sigma=0.10$ (\cref{fig:noise-snr}).
 Benefiting from on-the-fly noise and shift augmentation during pre-training
-($\sigma=0.01$, circular shifts $\pm 5$ points), both networks degrade
-gracefully rather than undergoing catastrophic failure. The plain CNN exhibits
-greater noise tolerance across all degradation steps, retaining 79.0\% accuracy
-at $\mathrm{SNR}\approx 2.1$ ($\sigma=0.05$) and 63.3\% at $\mathrm{SNR}\approx 1.1$
-($\sigma=0.10$), compared to 75.9\% and 58.7\% for the 1D ResNet. The fixed average
-pooling operations in the plain CNN act as effective spatial low-pass filters,
-mitigating point-wise Gaussian perturbations before deeper feature extraction.
+($\sigma=0.01$, circular shifts $\pm 5$ points), all architectures degrade
+gracefully rather than undergoing catastrophic collapse. Across all noise levels,
+the 6-layer plain CNN family maintains a decisive lead over the 17-layer ResNet
+family: at $\mathrm{SNR}\approx 2.1$ ($\sigma=0.05$) and $\mathrm{SNR}\approx 1.1$
+($\sigma=0.10$), the baseline plain CNN retains $80.4 \pm 0.6\%$ and
+$61.5 \pm 2.0\%$ accuracy, compared to $75.2 \pm 1.7\%$ and $54.4 \pm 2.1\%$ for
+the 1D ResNet. Crucially, evaluating the downsampling ablation controls on the
+exact same noisy test spectra (\cref{fig:noise-snr}) refutes the hypothesis that
+fixed average pooling is the source of this noise resilience: the plain CNN
+\emph{without} average pooling (\texttt{legacy\_cnn\_strided}) is the most
+noise-resilient model at $\sigma=0.10$ ($67.5 \pm 1.6\%$), and adding average
+pooling to the 1D ResNet (\texttt{resnet\_avgpool}, $55.8 \pm 2.3\%$ at
+$\sigma=0.10$) provides no statistically meaningful gain over strided
+convolutions.
 
 \emph{Instrument drift and optical realignment.}
 A critical hurdle for spectroscopic diagnostics is long-term calibration
@@ -1031,8 +1232,11 @@ without retraining the feature backbone from scratch.
   \hfill
   \subfloat[Fine-tuning gain\label{fig:noise-ft}]{%
     \includegraphics[width=0.48\figwidth]{fig_ft_gain}}%
-  \caption{Robustness. (a) Simulated SNR degradation on the test set ($\sigma \in [0, 0.10]$).
-  (b) Three-seed accuracy ($\text{mean} \pm \text{s.d.}$) on the \sunit{2} domain at epoch~1 of adaptation versus held-out test accuracy after 20-epoch fine-tuning.}
+  \caption{Robustness across three seeds ($\text{mean} \pm \text{s.d.}$).
+  (a) Simulated SNR degradation on the test set ($\sigma \in [0, 0.10]$) for the
+  baseline networks and their downsampling controls.
+  (b) Accuracy on the \sunit{2} domain at epoch~1 of adaptation versus held-out
+  test accuracy after 20-epoch fine-tuning.}
   \label{fig:noise}
 \end{figure}
 
@@ -1046,9 +1250,14 @@ validation accuracy within the first 2--4 epochs (reaching minimum validation lo
 $0.234$--$0.294$ and peak validation accuracies of $92.1\%$--$94.0\%$ across seeds 1--3),
 whereas the 1D ResNet requires 9--36 epochs to reach 95\% of its peak validation accuracy
 (minimum validation losses of $0.259$--$0.394$ and peak validation accuracies of $88.4\%$--$92.7\%$).
-Furthermore, the plain CNN maintains consistently lower training and validation loss with a
-narrower inter-seed variance band across all 100 epochs, confirming that its constrained
-capacity acts as an effective structural regularizer on low-SNR spectral data.
+Furthermore, the plain CNN maintains consistently lower training \emph{and} validation loss with a
+narrower inter-seed variance band across all 100 epochs. Even when the best pre-trained
+checkpoints are re-evaluated in deterministic inference mode on the un-augmented training split
+(eliminating the training-time dropout difference of $p=0.4$ vs.\ $p=0.3$), the 1D ResNet
+exhibits nearly twice the training loss of the plain CNN ($0.273 \pm 0.044$ vs.\
+$0.144 \pm 0.016$; clean training accuracy $90.5 \pm 1.7\%$ vs.\ $95.1 \pm 0.7\%$),
+demonstrating that the 17-layer ResNet underfits relative to the 6-layer plain CNN under the
+shared training budget rather than overfitting the training set.
 
 In terms of computational efficiency, the plain CNN requires only 40{,}446 trainable
 parameters (\cref{tab:configs})---a 6.5-fold reduction compared to our 1D ResNet
@@ -1058,7 +1267,7 @@ single-spectrum inference latency is under 1\,ms on standard commodity CPU hardw
 for both architectures. Given that physical single-cell Raman integration requires
 1--2\,s (\sunit{1}--\sunit{2}) per cell, algorithmic execution accounts for less than
 0.1\% of total diagnostic turnaround time. Model footprint and memory efficiency
-are therefore the dominant practical considerations for embedded point-of-care
+are therefore the primary computational considerations for embedded point-of-care
 spectrometers.
 
 \begin{figure}[!t]
@@ -1084,90 +1293,124 @@ Residual networks revolutionized 2D computer vision because deep hierarchies
 object parts, and semantic categories \cite{he2016deep}. In such deep feedforward
 stacks, signal degradation and vanishing gradients historically impeded
 effective optimization \cite{bengio1994learning,glorot2010understanding}, a
-pathology that identity skip connections elegantly resolve.
+pathology that identity skip connections resolve.
 
-Our empirical findings demonstrate that this rationale does not transfer to 1D
-vibrational spectroscopy. A Raman spectrum is not a spatial mosaic of local pixels;
-it is an already aggregated physicochemical fingerprint where peak wavenumbers
-and relative intensities correspond directly to discrete functional group vibrations
-(e.g., C--C skeletal stretching, nucleic acid ring modes, and protein amide bands)
-\cite{ho2019rapid}. High hierarchical depth is neither biochemically motivated nor
-statistically advantageous. At shallow-to-moderate depths (6--17 layers), standard
-batch normalisation \cite{ioffe2015batch} and modern weight initialisation \cite{he2015delving} are fully
-sufficient to preserve gradient flow, rendering shortcut paths largely superfluous.
+Our single-factor shortcut ablations (\cref{tab:arch-ablation}) provide a
+nuanced, depth-dependent answer to whether this principle transfers to 1D
+vibrational spectroscopy. When a 17-layer 1D network is trained on bacterial
+Raman spectra, residual connections \emph{do} help optimization: removing them
+(\texttt{resnet\_no\_shortcuts}) increases training difficulty and drops test
+accuracy by $1.62$ percentage points ($79.56\% \rightarrow 77.93\%$, pooled
+McNemar $p = 4.1 \times 10^{-5}$). However, 17-layer depth is neither necessary
+nor advantageous for 1D Raman spectra. Unlike a 2D natural image, a Raman
+spectrum is an already aligned physicochemical fingerprint where peak
+wavenumbers and relative intensities correspond directly to molecular
+vibrational modes \cite{ho2019rapid}. In a compact 6-layer plain CNN, standard
+batch normalisation \cite{ioffe2015batch} and weight initialisation
+\cite{he2015delving} are fully sufficient for fast, stable optimization, and
+adding residual shortcuts (\texttt{legacy\_cnn\_shortcuts}) actively reduces
+30-isolate accuracy by $1.29$ percentage points ($83.89\% \rightarrow 82.60\%$,
+$p = 5.6 \times 10^{-5}$).
 
-Furthermore, deep residual stacks introduce substantial excess capacity: the 1D
-ResNet and reference ResNet-25 possess 262k and 1.34M parameters, respectively. In the
-regime of low-SNR spectroscopic measurements ($\mathrm{SNR}\approx 4.1$), excess
-capacity enables deeper networks to fit instrument noise and stochastic baseline
-artifacts, degrading test-set generalization ($79.6 \pm 1.8\%$ vs.\ $83.9 \pm 0.3\%$ for the plain CNN).
-The compact plain CNN operates as an effective information bottleneck, discarding
-high-frequency variance while retaining salient biochemical peak relationships.
+Crucially, the pre-training loss curves (\cref{fig:curves}) and clean training
+evaluations show that the 17-layer 1D ResNet's lower test accuracy relative to
+the 6-layer plain CNN ($79.6\%$ vs.\ $83.9\%$) is \emph{not} caused by
+capacity-driven overfitting of training noise: the 1D ResNet has higher
+training loss and lower training accuracy than the plain CNN across all 100
+epochs, indicating underfitting (harder optimization under the shared schedule
+and weight decay) rather than training-set memorization.
 
-\subsection{Spectral feature retention and receptive field}
+\subsection{Downsampling operators, receptive field, and backbone structure}
 \label{sec:disc-features}
-A key structural difference between the two architectures is their effective
-receptive field and downsampling mechanism. The 1D ResNet relies on stride-2
-convolutions, which preserve temporal/spatial resolution at the cost of a smaller
-theoretical receptive field (435 points out of 1{,}000). In contrast, the plain
-CNN combines five stages of kernel-3 average pooling (stride 3), yielding a
-971-point theoretical receptive field that spans nearly the entire spectrum
-\cite{luo2016understanding}.
+A common hypothesis in 1D spectral deep learning is that fixed average pooling
+and full-spectrum theoretical receptive fields are responsible for the accuracy
+and noise robustness of compact CNNs. Our downsampling ablations
+(\cref{tab:arch-ablation} and \cref{fig:noise-snr}) directly test and falsify
+this explanation. Replacing all five average-pooling layers in the plain CNN
+with stride-3 convolutions (\texttt{legacy\_cnn\_strided}, reducing the
+theoretical receptive field from 971 to 729 points) or with learned stride-3
+convolutions (\texttt{legacy\_cnn\_allconv}, keeping the 971-point receptive
+field) changes test accuracy by only $-0.10$ and $+0.32$ percentage points
+($p \ge 0.34$), and \texttt{legacy\_cnn\_strided} is actually more resilient to
+high additive noise ($\sigma=0.10$) than the average-pooled baseline
+($67.5 \pm 1.6\%$ vs.\ $61.5 \pm 2.0\%$). Likewise, replacing every strided
+convolution and max-pooling operation in the 17-layer 1D ResNet with average
+pooling (\texttt{resnet\_avgpool}) leaves its mean accuracy unchanged
+($79.50\%$ vs.\ $79.56\%$, $p = 0.91$).
 
-In Raman diagnostics, differentiating closely related species often depends on
-correlated shifts across widely separated spectral bands---for example, comparing
-the phenylalanine breathing band at $\sim$1003\wn\ with the amide~I vibrational
-envelope at $\sim$1650\wn\ \cite{movasaghi2007raman}. A global receptive field enables the network's later
-convolutions to synthesize cross-band co-occurrences in a single forward pass.
-Moreover, fixed average pooling operations act as inductive low-pass filters that
-integrate signal energy over 3-pixel intervals, effectively smoothing uncorrelated
-detector shot noise while preserving peak area integrals.
+Instead, the $+4.33$-point performance gap separates all 6-to-11-layer plain
+architectures ($82.6\%$--$84.2\%$) from all 17-layer ResNet variants
+($77.9\%$--$79.6\%$). Two structural features distinguish the 6-layer backbone:
+first, its first convolution operates at full spectral resolution
+($1{,}000$ points, kernel 3, stride 1) before progressive three-fold
+compression, whereas the 1D ResNet stem immediately decimates the input four-fold
+($1{,}000 \rightarrow 250$ points via a stride-2 kernel-7 convolution and
+stride-2 pooling) before the residual stages begin; second, its shallower
+6-layer stack with post-ReLU batch normalisation and a direct linear head
+converges rapidly within 100 epochs under coupled L2 weight decay, whereas the
+17-layer stack remains harder to optimize.
 
 \subsection{Clinical and practical implications}
 \label{sec:disc-clinical}
 Point-of-care antimicrobial stewardship requires rapid, reliable identification
-on compact hardware directly integrated into clinical microbiology workflows.
-From a clinical standpoint, 8-class empiric treatment accuracy ($96.8 \pm 0.1\%$) is the
-primary determinant of patient outcome in suspected sepsis, as it guides initial
-intravenous antibiotic selection prior to 24--72\,h susceptibility cultures.
+on compact hardware integrated into clinical microbiology workflows.
+From a clinical standpoint, 8-class empiric treatment accuracy ($96.8 \pm 0.1\%$
+for the baseline plain CNN and $97.1 \pm 0.2\%$ for \texttt{legacy\_cnn\_allconv})
+is a key determinant of early therapeutic decision-making in suspected sepsis,
+guiding initial antimicrobial selection prior to 24--72\,h susceptibility
+cultures.
 
-Our results demonstrate that a 40{,}446-parameter plain CNN achieves parity with
-the published 1.34-million-parameter ResNet-25 benchmark on empiric treatment
-identification ($96.8 \pm 0.1\%$ vs.\ $97.0 \pm 0.3\%$) while surpassing it on
-30-isolate identification ($83.9 \pm 0.3\%$ vs.\ $82.2 \pm 0.3\%$). With a memory
-footprint under 500\,KB and sub-millisecond CPU inference, the plain CNN can be
-deployed on cost-effective microcontroller or embedded edge devices directly
-attached to portable Raman spectrometers, eliminating the requirement for
-dedicated GPU workstations in hospital laboratories.
+Our results confirm that a 40{,}446-parameter plain CNN achieves treatment-group
+accuracy comparable to the published 1.34-million-parameter ResNet-25 benchmark
+($96.8 \pm 0.1\%$ vs.\ $97.0 \pm 0.3\%$) while surpassing it on 30-isolate
+identification ($83.9 \pm 0.3\%$ vs.\ $82.2 \pm 0.3\%$), consistent with recent
+lightweight spectroscopic architectures
+\cite{zhou2022ramannet,ibtehaz2022ramannet,deng2022scale}. With an analytical
+32-bit floating-point weight footprint of roughly 162\,KB (well under 500\,KB)
+and sub-millisecond desktop CPU inference latency, the plain CNN is projected to
+be suitable for deployment on resource-constrained embedded processors or
+microcontrollers attached to portable Raman spectrometers, though physical
+on-device embedded benchmarking remains future work.
 
 \subsection{Limitations}
 \label{sec:disc-limitations}
 Several limitations should be noted. First, all models were evaluated on the
-single public reference dataset from Ho~\textit{et al.}~\cite{ho2019rapid},
-collected on a single customized microscope configuration; multi-center cross-instrument
-validation on diverse optical hardware remains an important next step. Second, SNR
-degradations were simulated via additive Gaussian noise rather than physical
-attenuation of laser excitation power. Finally, the public release of the reference
-dataset does not provide individual culture batch or patient IDs, precluding
-hierarchical mixed-effects modeling of biological preparation variance.
+single public 30-isolate reference dataset from Ho~\textit{et al.}~\cite{ho2019rapid},
+collected on one customized microscope configuration; multi-center cross-instrument
+validation and direct patient-level evaluation on the 5-class clinical cohorts
+remain important next steps. Second, while our five single-factor ablations
+isolate shortcuts, downsampling operators, and receptive field, the remaining
+difference between the 6-layer and 17-layer backbones combines depth, early stem
+decimation, normalisation ordering, and capacity ($40\text{k}$ vs.\ $262\text{k}$
+parameters). Third, SNR degradations were simulated via additive Gaussian noise
+rather than physical attenuation of laser excitation power, and the public
+dataset release does not provide raw (pre-baseline-corrected) spectra or
+culture batch IDs.
 
 %% =====================================================================
 %% 8. CONCLUSION
 %% =====================================================================
 \section{Conclusion}
 \label{sec:conclusion}
-In this work, we conducted a rigorous comparative evaluation of 1D residual networks
-versus plain convolutional architectures for low-SNR bacterial Raman spectroscopy.
-Contrary to the prevailing trend of adopting deep computer vision backbones for 1D
-signals, our findings demonstrate that residual shortcut connections are not
-essential for spectroscopic classification. A lightweight, 6-layer plain CNN with
-multi-scale average pooling achieves superior accuracy on 30-isolate
-identification ($83.9 \pm 0.3\%$ vs.\ $79.6 \pm 1.8\%$) and empiric antibiotic treatment grouping
-($96.8 \pm 0.1\%$ vs.\ $93.9 \pm 1.0\%$), while reducing parameter count by 85\% (6.5-fold) and demonstrating
-greater resilience to sensor noise and optical drift. For vibrational spectroscopy
-applications, compact plain architectures with expansive receptive fields provide
-a more robust, computationally efficient inductive bias than over-parameterized
-deep residual networks.
+In this work, we conducted a controlled, multi-seed comparative and ablative
+evaluation of 1D residual networks versus plain convolutional architectures for
+low-SNR bacterial Raman spectroscopy. Under an identical pre-training,
+augmentation, and fine-tuning protocol, a 6-layer plain CNN ($40{,}446$
+parameters) outperforms a 17-layer 1D ResNet ($262{,}510$ parameters) on
+30-isolate identification ($83.9 \pm 0.3\%$ vs.\ $79.6 \pm 1.8\%$), post-hoc
+8-class empiric antibiotic treatment grouping ($96.8 \pm 0.1\%$ vs.\
+$93.9 \pm 1.0\%$), and conditional MRSA versus MSSA resistance discrimination
+(ROC-AUC $0.969 \pm 0.005$ vs.\ $0.933 \pm 0.024$). Single-factor architectural
+ablations demonstrate that residual shortcut connections aid the 17-layer stack
+($+1.62$ percentage points) but degrade the 6-layer plain CNN ($-1.29$ points),
+while swapping fixed average pooling and strided convolutions has negligible
+impact ($\le 0.32$ points) on either clean or noisy test accuracy. Together with
+a six-arm pre-processing ablation showing that second-pass baseline subtraction
+and smoothing degrade accuracy by $9.11$ percentage points on already
+baseline-corrected spectra, these findings show that shallow, un-short-circuited
+1D convolutional hierarchies trained directly on min--max normalised spectra
+offer an effective and parameter-efficient design for bacterial Raman
+classification.
 
 %% =====================================================================
 %% Back matter expected by most journals
@@ -1175,7 +1418,7 @@ deep residual networks.
 \section*{Data and Code Availability}
 The bacteria-ID dataset is available from the authors of
 \cite{ho2019rapid}. Code, configuration files, figure-generation scripts,
-and per-run manifests are openly available at
+and per-run manifests and test logits are openly available at
 \url{https://github.com/hspgit/RAMAN-Effect}.
 
 \section*{Author Contributions}
@@ -1189,6 +1432,14 @@ and reviewed the manuscript.
 The authors thank the Humanitarians AI research community for computational
 support and constructive feedback, and Ho~\textit{et al.}\ \cite{ho2019rapid}
 for releasing the open-access bacteria-ID benchmark dataset.
+
+\section*{Declaration of Generative AI and AI-Assisted Technologies}
+During the preparation of this work, the authors used large language model
+assistants (Claude and Gemini) to assist with code refactoring, analysis
+scripting, and manuscript copy-editing. All experimental runs, statistical
+analyses, citations, and scientific claims were independently executed,
+verified, and approved by the authors, who take full responsibility for the
+content of the publication.
 
 \section*{Conflict of Interest}
 The authors declare no competing interests.
@@ -1219,12 +1470,15 @@ A canonical spectroscopic pipeline comprises:
   \item \textbf{Normalisation:} Channel-wise min--max normalisation to $[0, 1]$.
 \end{enumerate}
 
-To evaluate whether such hand-crafted chemometric pipelines assist or hinder
-deep 1D convolutional neural networks, we performed a controlled three-seed ablation
-isolating each pre-processing stage using the Plain CNN under the exact same
-training protocol as the main benchmark (seeds 1, 2, and 3; 100 pre-training epochs
-with early stopping, 20 fine-tuning epochs, and on-the-fly shift/noise/scale
-augmentation). The results are reported in \Cref{tab:ablation-preproc}.
+To evaluate whether applying such hand-crafted chemometric pipelines as a
+second-pass pre-processing stage assists or hinders deep 1D convolutional neural
+networks on the released bacteria-ID spectra (which were already polynomial
+baseline-corrected by the dataset authors \cite{ho2019rapid}), we performed a
+controlled three-seed ablation isolating each stage using the Plain CNN under
+the exact same training protocol as the main benchmark (seeds 1, 2, and 3; 100
+pre-training epochs with early stopping, 20 fine-tuning epochs, and on-the-fly
+shift/noise/scale augmentation). The results are reported in
+\Cref{tab:ablation-preproc}.
 
 \begin{table}[!t]
   \centering
@@ -1276,8 +1530,11 @@ Two primary mechanisms account for this degradation:
         narrow Raman peaks and rejecting residual baseline trends without distorting
         underlying biochemical signatures.
 \end{enumerate}
-Consequently, we conclude that deep 1D convolutional neural networks for single-cell
-Raman spectroscopy perform substantially better when trained end-to-end directly
-on un-smoothed, min--max normalised spectra.
+Consequently, we conclude that when working with already background-subtracted
+single-cell Raman benchmark spectra, applying second-pass baseline subtraction
+and polynomial smoothing substantially degrades 1D CNN accuracy; whether
+end-to-end 1D CNNs can similarly replace first-pass fluorescence baseline
+subtraction on raw, uncorrected detector spectra remains an open question that
+requires a dataset releasing raw spectral counts.
 
 \end{document}
