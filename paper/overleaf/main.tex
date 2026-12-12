@@ -425,7 +425,8 @@ bound on the region that effectively influences a unit
 \subsection{Plain 1D CNN}
 \label{sec:models-cnn}
 The plain CNN is a PyTorch \cite{paszke2019pytorch} port of a six-layer
-Keras \cite{chollet2015keras} CNN baseline, a conventional stack of
+Keras \cite{chollet2015keras} CNN baseline (denoted \texttt{legacy\_cnn} in
+the released code and run manifests), a conventional stack of
 convolution and pooling layers \cite{lecun1998gradient} of the type applied
 to spectra in \cite{acquarelli2017convolutional,liu2017deep}. Each of its
 six blocks (\cref{fig:blocks}(b)) applies a kernel-3 convolution with
@@ -698,7 +699,7 @@ and was trained with Adam ($\beta=(0.5,0.999)$) at batch size 10
     Downsampling & strided stem, max pool, stride 2 in stages 2--4 & average pool 3, /3 after blocks 1--5 & stride 2 in stages 2--6, no pooling \\
     Map before head & $128{\times}32$ & $128{\times}4$ & $100{\times}32$ \\
     Head & GAP; FC 128; ReLU; dropout 0.4; FC 30 & GAP; dropout 0.3; FC 30 & flatten (3{,}200); FC 30 \\
-    Receptive field (points) & 435 & 971 & 889 \\
+    Receptive field (points) & 431 (435)\tnote{b} & 878 (971)\tnote{b} & 889 \\
     Trainable parameters & 262{,}510 & 40{,}446 & 1{,}340{,}878 \\
     Trained in this study & yes & yes & no \\
     \bottomrule
@@ -706,6 +707,8 @@ and was trained with Adam ($\beta=(0.5,0.999)$) at batch size 10
   \begin{tablenotes}\footnotesize
     \item[a] Not trained here; attributes read from \texttt{resnet.py} and
     \texttt{1\_reference\_finetuning.ipynb} of \cite{ho2019bacteriaid}.
+    \item[b] Gradient-support span on a 1{,}000-point input (unclipped
+    theoretical receptive field in parentheses).
   \end{tablenotes}
   \end{threeparttable}
 \end{table}
@@ -804,12 +807,12 @@ GPU.
     \draw[arr] (test) -- node[lab, right=1mm] {3{,}000 predictions per run} (stats);
     \node[draw, densely dashed, inner sep=2.5mm, fit=(split)(pre)(ft)(test)] (rep) {};
     \node[font=\scriptsize, anchor=south east, inner sep=1pt] at (rep.north east)
-         {repeated for \{1D ResNet, plain CNN\} ${\times}$ seeds \{1, 2, 3\}};
+         {repeated for all 7 architectures ${\times}$ seeds \{1, 2, 3\}};
   \end{tikzpicture}
   \caption{Experimental pipeline. Everything inside the dashed box is run
-  identically for both networks and for each of the three seeds; double
+  identically for every architecture and for each of the three seeds; double
   borders mark data sets. The test set is touched once per run, and the
-  paired statistics compare the two networks seed by seed.}
+  paired statistics compare models seed by seed.}
   \label{fig:pipeline}
 \end{figure}
 
@@ -1003,13 +1006,13 @@ against their respective parent backbones (Plain CNN or 1D ResNet).
     Variant & Convs & Skip & Downsampling & RF\tnote{a} & Params & Isolate (\%) & Macro-F1 & Treat.\ (\%) & $\Delta$ (\%) & McNemar $p$\tnote{b} \\
     \midrule
     \textbf{Plain CNN} & 6 & No & AvgPool (k3, /3) & 878 (971) & 40{,}446 & $83.89 \pm 0.33$ & $83.37 \pm 0.31$ & $96.78 \pm 0.13$ & -- & -- \\
-    \quad + shortcuts (Run~2) & 6+5p & Yes & AvgPool (k3, /3) & 878 (971) & 51{,}830 & $82.60 \pm 0.44$ & $82.17 \pm 0.49$ & $97.00 \pm 0.22$ & $-1.29 \pm 0.20$ & $5.6{\times}10^{-5}$ \\
-    \quad stride-3 conv (Run~3a) & 6 & No & Stride-3 conv & 729 (729) & 40{,}446 & $83.79 \pm 0.57$ & $83.48 \pm 0.76$ & $96.98 \pm 0.22$ & $-0.10 \pm 0.89$ & $0.79$ \\
-    \quad learned pool (Run~3b) & 11 & No & Learned s-3 conv & 878 (971) & 60{,}294 & $\mathbf{84.21 \pm 1.33}$ & $\mathbf{83.81 \pm 1.40}$ & $\mathbf{97.10 \pm 0.20}$ & $+0.32 \pm 1.50$ & $0.34$ \\
+    \quad + shortcuts & 6+5p & Yes & AvgPool (k3, /3) & 878 (971) & 51{,}830 & $82.60 \pm 0.44$ & $82.17 \pm 0.49$ & $97.00 \pm 0.22$ & $-1.29 \pm 0.20$ & $5.6{\times}10^{-5}$ \\
+    \quad stride-3 conv & 6 & No & Stride-3 conv & 729 (729) & 40{,}446 & $83.79 \pm 0.57$ & $83.48 \pm 0.76$ & $96.98 \pm 0.22$ & $-0.10 \pm 0.89$ & $0.79$ \\
+    \quad learned pool & 11 & No & Learned s-3 conv & 878 (971) & 60{,}294 & $\mathbf{84.21 \pm 1.33}$ & $\mathbf{83.81 \pm 1.40}$ & $\mathbf{97.10 \pm 0.20}$ & $+0.32 \pm 1.50$ & $0.34$ \\
     \midrule
     \textbf{1D ResNet} & 17+3p & Yes & Stride-2 + MaxPool & 431 (435) & 262{,}510 & $79.56 \pm 1.78$ & $79.24 \pm 1.83$ & $93.86 \pm 1.03$ & -- & -- \\
-    \quad w/o shortcuts (Run~1) & 17 & No & Stride-2 + MaxPool & 431 (435) & 251{,}310 & $77.93 \pm 0.82$ & $77.66 \pm 0.73$ & $94.23 \pm 0.41$ & $-1.62 \pm 2.39$ & $4.1{\times}10^{-5}$ \\
-    \quad + AvgPool (Run~4) & 17+3p & Yes & AvgPool (/2) & 464 (464) & 262{,}510 & $79.50 \pm 0.49$ & $79.35 \pm 0.57$ & $94.23 \pm 0.38$ & $-0.06 \pm 2.15$ & $0.91$ \\
+    \quad w/o shortcuts & 17 & No & Stride-2 + MaxPool & 431 (435) & 251{,}310 & $77.93 \pm 0.82$ & $77.66 \pm 0.73$ & $94.23 \pm 0.41$ & $-1.62 \pm 2.39$ & $4.1{\times}10^{-5}$ \\
+    \quad + AvgPool & 17+3p & Yes & AvgPool (/2) & 464 (464) & 262{,}510 & $79.50 \pm 0.49$ & $79.35 \pm 0.57$ & $94.23 \pm 0.38$ & $-0.06 \pm 2.15$ & $0.91$ \\
     \bottomrule
   \end{tabular}
   \begin{tablenotes}\footnotesize
@@ -1022,8 +1025,8 @@ against their respective parent backbones (Plain CNN or 1D ResNet).
 Three clear empirical findings emerge from \cref{tab:arch-ablation}:
 \begin{enumerate}
   \item \emph{The utility of residual shortcuts reverses between 17 and 6 layers.}
-        In the 17-layer 1D ResNet backbone, removing residual shortcuts (Run~1,
-        \texttt{resnet\_no\_shortcuts}) reduces 30-isolate accuracy from
+        In the 17-layer 1D ResNet backbone, removing residual shortcuts
+        (\texttt{resnet\_no\_shortcuts}) reduces 30-isolate accuracy from
         $79.56 \pm 1.78\%$ to $77.93 \pm 0.82\%$ ($\Delta = -1.62 \pm 2.39$
         percentage points; seed~1: $+0.87\%$, $p=0.20$; seed~2: $-1.83\%$,
         $p=9.5 \times 10^{-3}$; seed~3: $-3.90\%$, $p=2.1 \times 10^{-8}$;
@@ -1031,8 +1034,8 @@ Three clear empirical findings emerge from \cref{tab:arch-ablation}:
         $p=4.1 \times 10^{-5}$). Thus, at 17 convolutional layers, skip
         connections provide a genuine optimization benefit, consistent with
         \cite{he2016deep}. Conversely, in the 6-layer plain CNN backbone, adding
-        residual shortcuts around each block (Run~2,
-        \texttt{legacy\_cnn\_shortcuts}) \emph{degrades} 30-isolate accuracy on
+        residual shortcuts around each block
+        (\texttt{legacy\_cnn\_shortcuts}) \emph{degrades} 30-isolate accuracy on
         every seed, from $83.89 \pm 0.33\%$ down to $82.60 \pm 0.44\%$
         ($\Delta = -1.29 \pm 0.20$ percentage points; seed~1: $-1.47\%$,
         $p=0.012$; seed~2: $-1.33\%$, $p=0.015$; seed~3: $-1.07\%$, $p=0.057$;
@@ -1044,18 +1047,18 @@ Three clear empirical findings emerge from \cref{tab:arch-ablation}:
         treatment group.
   \item \emph{Neither average pooling nor receptive-field expansion explains the
         $+4.33$-point baseline gap.} Replacing the plain CNN's five average
-        pooling stages with stride-3 convolutions (Run~3a,
-        \texttt{legacy\_cnn\_strided}) removes all local pooling and reduces the
+        pooling stages with stride-3 convolutions
+        (\texttt{legacy\_cnn\_strided}) removes all local pooling and reduces the
         theoretical receptive field from 971 (878 clipped) to 729 points while
         keeping the parameter count fixed at 40{,}446; accuracy is virtually
         unchanged at $83.79 \pm 0.57\%$ ($\Delta = -0.10 \pm 0.89$ points,
         pooled McNemar $p=0.79$). Replacing each average pool with a separate
         learned stride-3 convolution while keeping the 971-point receptive field
-        (Run~3b, \texttt{legacy\_cnn\_allconv}, 11 convolutions, 60{,}294
+        (\texttt{legacy\_cnn\_allconv}, 11 convolutions, 60{,}294
         parameters) reaches $84.21 \pm 1.33\%$ ($\Delta = +0.32 \pm 1.50$
         points, pooled McNemar $p=0.34$). In the opposite direction, replacing
         all strided convolutions and max pooling in the 17-layer 1D ResNet with
-        average pooling (Run~4, \texttt{resnet\_avgpool}) leaves its mean
+        average pooling (\texttt{resnet\_avgpool}) leaves its mean
         accuracy unchanged at $79.50 \pm 0.49\%$ versus $79.56 \pm 1.78\%$
         ($\Delta = -0.06 \pm 2.15$ points, pooled McNemar $p=0.91$), while
         narrowing its inter-seed standard deviation from $1.78\%$ to $0.49\%$.
